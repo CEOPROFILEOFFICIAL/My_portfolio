@@ -1,4 +1,16 @@
-# Portfolio — Chaudhary Muhammad Ahmad
+<div align="center">
+
+# 🌐 Portfolio — Chaudhary Muhammad Ahmad
+
+### *Dark, modern, and fully self-managed — my corner of the internet.*
+
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
+
+</div>
 
 My personal portfolio website. Dark modern one-pager with animated hero, skills,
 projects, journey timeline, a working contact form, and a full **admin panel**.
@@ -70,3 +82,13 @@ the folder directly with the Vercel CLI / MCP server.
 └── supabase/
     └── schema.sql      # all tables
 ```
+
+---
+
+<div align="center">
+
+**Built by [Chaudhary Muhammad Ahmad](https://github.com/CEOPROFILEOFFICIAL)** · BCS student, COMSATS University Abbottabad
+
+⭐ If you like this portfolio, consider giving it a star!
+
+</div>
