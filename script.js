@@ -32,7 +32,7 @@
       hero_title_accent: 'Ahmad',
       hero_roles: 'Systems Programming\nCybersecurity\nC / C++ · Java · Python\nBuilding useful software',
       hero_bio: 'I build secure, efficient software from the ground up — from C and systems programming to Java, Python and modern web apps deployed live on Vercel.',
-      about_p1: 'I am Chaudhary Muhammad Ahmad, a BCS student at COMSATS University Abbottabad with a CGPA of 3.89. I enjoy understanding how software works under the hood — memory, pointers, algorithms and secure design.',
+      about_p1: 'I am Chaudhary Muhammad Ahmad, a BCS student at COMSATS University Abbottabad on the Campus Honor Roll with an SGPA of 3.89/4.00. I enjoy understanding how software works under the hood — memory, pointers, algorithms and secure design.',
       about_p2: 'My projects range from a C programming library and a Java DSA simulator to live web apps like the Smart Exam Revision Planner and Musk Presents. Every project below is real, working, and linked to its GitHub repository or live site.',
       fact_degree: 'BCS (BS Computer Science)',
       fact_university: 'COMSATS University Abbottabad',
@@ -83,7 +83,7 @@
         title: 'My Portfolio',
         language: 'JavaScript',
         status: 'Live',
-        description: 'This portfolio website — a dark, modern one-pager with skills, projects, journey timeline, a contact form and a full admin panel. CGPA 3.89, COMSATS University Abbottabad.',
+        description: 'This portfolio website — a dark, modern one-pager with skills, projects, journey timeline, a contact form and a full admin panel. Campus Honor Roll (SGPA 3.89), COMSATS University Abbottabad.',
         tags: ['HTML', 'CSS', 'JavaScript', 'Vercel', 'Supabase'],
         github: 'https://github.com/CEOPROFILEOFFICIAL/My_portfolio',
         live: 'https://cmaworld.vercel.app'
@@ -251,7 +251,7 @@
     var fullName = ((s.hero_title || '') + ' ' + (s.hero_title_accent || '')).trim();
     if (fullName) {
       setText('footer-name', fullName);
-      document.title = fullName + ' — BCS Student, COMSATS Abbottabad (CGPA 3.89)';
+      document.title = fullName + ' — BCS Student, COMSATS Abbottabad (Campus Honor Roll, SGPA 3.89)';
     }
     if (s.contact_email) {
       document.getElementById('social-email').href = 'mailto:' + s.contact_email;
@@ -472,13 +472,18 @@
       '<p class="no-print" style="background:#eef7f3;padding:10px 14px;border-radius:8px">Use your browser\'s Print → Save as PDF to download this CV.</p>' +
       '<h1>Chaudhary Muhammad Ahmad</h1>' +
       '<p class="sub">BCS Student · COMSATS University Abbottabad · Systems Programming &amp; Cybersecurity</p>' +
-      '<p class="cgpa">CGPA 3.89</p>' +
+      '<p class="cgpa">Campus Honor Roll · SGPA 3.89/4.00</p>' +
       '<p>Portfolio: <a href="https://cmaworld.vercel.app">cmaworld.vercel.app</a> · ' +
       'GitHub: <a href="https://github.com/CEOPROFILEOFFICIAL">github.com/CEOPROFILEOFFICIAL</a> · ' +
       'LinkedIn: <a href="https://www.linkedin.com/in/ch-m-ahmad-98756a383">linkedin.com/in/ch-m-ahmad-98756a383</a> · ' +
       'Email: ' + esc(s.contact_email || '') + ' · Pakistan, open to remote</p>' +
       '<h2>About</h2><p>' + esc(s.about_p1 || '') + '</p><p>' + esc(s.about_p2 || '') + '</p>' +
-      '<h2>Education</h2><p><strong>BCS (BS Computer Science)</strong> — COMSATS University Abbottabad<br>CGPA <strong>3.89</strong> · Focus: systems programming &amp; cybersecurity</p>' +
+      '<h2>Education &amp; Honours</h2><ul>' +
+      '<li><strong>Campus Honor Roll</strong> — COMSATS University Islamabad, Abbottabad Campus · SGPA <strong>3.89/4.00</strong>, 2nd Semester (Spring 2026)</li>' +
+      '<li><strong>BCS (BS Computer Science)</strong> — COMSATS University Abbottabad · Focus: systems programming &amp; cybersecurity</li>' +
+      '<li><strong>Intermediate (Pre-Engineering), 2025</strong> — BISE Faisalabad · <strong>989/1200, Grade A+</strong> · The New City Higher Secondary School (Boys), Chak Jhumra, Faisalabad</li>' +
+      '<li><strong>Matric (Science Group), 2022</strong> — BISE Faisalabad · <strong>1027/1100, Grade A+</strong> · Workers Welfare High School (Boys), Sahianwala</li>' +
+      '<li><strong>Spoken English Certificate, 2023</strong> — University of Agriculture, Faisalabad (Professional Training &amp; Skill Development Centre), Aug–Oct 2023</li></ul>' +
       '<h2>Skills</h2><ul>' + skills + '</ul>' +
       '<p><strong>Tools:</strong> ' + esc(lines(s.tools).join(', ')) + '</p>' +
       '<h2>Projects</h2><ul>' + projects + '</ul>' +

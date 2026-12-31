@@ -15,15 +15,16 @@
 ## 🚀 Live demo
 
 **[cmaworld.vercel.app](https://cmaworld.vercel.app)**
-— open it to see the portfolio live, with CGPA 3.89 and all projects.
+— open it to see the portfolio live, with the Campus Honor Roll (SGPA 3.89), all projects and achievements.
 
 **Connect:** [GitHub](https://github.com/CEOPROFILEOFFICIAL) ·
 [LinkedIn](https://www.linkedin.com/in/ch-m-ahmad-98756a383)
 
 My personal portfolio website. I am a BCS student at **COMSATS University
-Abbottabad** with a **CGPA of 3.89**, focused on systems programming and
+Abbottabad**, on the **Campus Honor Roll with an SGPA of 3.89/4.00**
+(2nd Semester, Spring 2026), focused on systems programming and
 cybersecurity. Dark modern one-pager with an animated hero, a flip/drag **signature card**,
-CGPA highlights, **services**, **education & honours**, skills,
+honour highlights, **services**, **education & honours**, skills,
 **all of my GitHub projects**, journey timeline, **FAQ**, a working
 contact form, a **Download CV** button that generates a printable CV from
 the portfolio data, and a full **admin panel**.
@@ -36,6 +37,17 @@ the portfolio data, and a full **admin panel**.
 - **My Portfolio** — this website
 - **C Language — Basics to Advanced** — 15 standalone C programs with clear comments
 - **School Management System** — object-oriented design project (private repository)
+
+## Education & achievements
+
+- 🏆 **Campus Honor Roll** — COMSATS University Islamabad, Abbottabad Campus ·
+  SGPA **3.89/4.00**, 2nd Semester (Spring 2026), BCS programme
+- **Intermediate (Pre-Engineering), 2025** — BISE Faisalabad ·
+  **989/1200, Grade A+**
+- **Matric (Science Group), 2022** — BISE Faisalabad ·
+  **1027/1100, Grade A+**
+- **Spoken English Certificate, 2023** — University of Agriculture,
+  Faisalabad (Professional Training & Skill Development Centre)
 
 The site always shows complete content: built-in content renders instantly,
 and anything added later through the admin panel (Supabase) is merged in.
@@ -123,7 +135,7 @@ the folder directly with the Vercel CLI / MCP server.
 
 <div align="center">
 
-**Built by [Chaudhary Muhammad Ahmad](https://github.com/CEOPROFILEOFFICIAL)** · BCS student, COMSATS University Abbottabad · CGPA 3.89
+**Built by [Chaudhary Muhammad Ahmad](https://github.com/CEOPROFILEOFFICIAL)** · BCS student, COMSATS University Abbottabad · Campus Honor Roll, SGPA 3.89
 
 ⭐ If you like this portfolio, consider giving it a star!
 
