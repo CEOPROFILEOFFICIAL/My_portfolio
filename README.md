@@ -24,8 +24,9 @@ My personal portfolio website. I am a BCS student at **COMSATS University
 Abbottabad**, on the **Campus Honor Roll with an SGPA of 3.89/4.00**
 (2nd Semester, Spring 2026), focused on systems programming and
 cybersecurity. Dark modern one-pager with an animated hero, a flip/drag **signature card**,
-honour highlights, **services**, **education & honours**, skills,
-**all of my GitHub projects**, journey timeline, **FAQ**, a working
+honour highlights, a photo frame, **services**, **education & honours**
+(with grade percentages), skills with **proficiency percentages**,
+**all of my GitHub projects**, an **experience & journey** timeline, **FAQ**, a working
 contact form, a **Download CV** button that generates a printable CV from
 the portfolio data, and a full **admin panel**.
 
@@ -41,23 +42,35 @@ the portfolio data, and a full **admin panel**.
 ## Education & achievements
 
 - 🏆 **Campus Honor Roll** — COMSATS University Islamabad, Abbottabad Campus ·
-  SGPA **3.89/4.00**, 2nd Semester (Spring 2026), BCS programme
+  SGPA **3.89/4.00 (97.3%)**, 2nd Semester (Spring 2026), BCS programme
 - **Intermediate (Pre-Engineering), 2025** — BISE Faisalabad ·
-  **989/1200, Grade A+**
+  **989/1200, Grade A+ (82.4%)**
 - **Matric (Science Group), 2022** — BISE Faisalabad ·
-  **1027/1100, Grade A+**
+  **1027/1100, Grade A+ (93.4%)**
 - **Spoken English Certificate, 2023** — University of Agriculture,
   Faisalabad (Professional Training & Skill Development Centre)
 
 ## Skills
 
-Grouped honestly as coursework strengths and project-proven tools —
-no invented percentages:
+Percentages show proficiency based on coursework and projects:
 
-- **Programming Languages:** C / C++, Java, Python, JavaScript
-- **Core Computer Science (studied at COMSATS):** Data Structures & Algorithms (DSA),
-  Programming Fundamentals (PF), Software Engineering (SE), DBMS / SQL, ICT
-- **Web & Tools:** HTML & CSS, Git & GitHub, Vercel & Supabase
+- **Programming Languages:** C / C++ **85%**, Java **80%**, Python **75%**, JavaScript **75%**
+- **Core Computer Science (studied at COMSATS):** Programming Fundamentals (PF) **90%**,
+  Data Structures & Algorithms (DSA) **85%**, ICT **85%**,
+  Software Engineering (SE) **80%**, DBMS / SQL **80%**
+- **Web & Tools:** HTML & CSS **85%**, Git & GitHub **80%**, Vercel & Supabase **75%**
+
+## Experience
+
+- **BCS Student, COMSATS Abbottabad** — Campus Honor Roll, SGPA 3.89/4.00 (97.3%)
+- **Musk Presents** — live business website with a Supabase-backed contact system
+- **CMAWORLD Portfolio** — this site: CV generator, contact monitoring, admin dashboard
+- **Smart Exam Revision Planner** — live study tool
+- **DSA Concept Simulator** (Java) · **School Management System** (OOP, private) ·
+  **C Language** learning library
+
+Languages: Urdu · English. Currently focused on systems programming,
+cybersecurity, DSA problem solving and full-stack web basics.
 
 The site always shows complete content: built-in content renders instantly,
 and anything added later through the admin panel (Supabase) is merged in.
@@ -77,6 +90,8 @@ So the page never looks empty, even before the database is configured.
 Open `/admin.html` on the live site and log in with the admin password
 (`ADMIN_PASSWORD` env var). From there you can:
 
+- **Overview** — dashboard cards for messages, skills, projects and settings,
+  plus a clear setup notice if the environment variables below are missing.
 - **Site Settings** — edit hero text, typing roles, bio, about paragraphs,
   facts, tool chips, contact email / GitHub / location. Changes go live instantly.
 - **Skills** — add, edit, delete skills with proficiency bars.
@@ -135,6 +150,7 @@ the folder directly with the Vercel CLI / MCP server.
 │   ├── contact.js      # contact form endpoint
 │   ├── admin-login.js  # issues signed admin tokens
 │   ├── admin-content.js# CRUD for settings/skills/projects/messages (token auth)
+│   ├── admin-status.js # setup status (booleans only, never secret values)
 │   └── admin-upload.js # image upload to Supabase Storage (token auth)
 └── supabase/
     ├── schema.sql      # pf_* tables

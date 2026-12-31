@@ -46,18 +46,18 @@
       tools: 'Git\nGitHub\nVercel\nSupabase\nMaven\nSQLite\nGCC'
     },
     skills: [
-      { name: 'C / C++', group: 'Programming Languages', level: 'Core strength', description: 'Systems programming, pointers, memory management and data structures — built from the ground up.' },
-      { name: 'Java', group: 'Programming Languages', level: 'Coursework + projects', description: 'Studied Java and object-oriented design; built the DSA Concept Simulator desktop app with Java Swing.' },
-      { name: 'Python', group: 'Programming Languages', level: 'Coursework', description: 'Studied Python for problem solving, scripting and automation of everyday tasks.' },
-      { name: 'JavaScript', group: 'Programming Languages', level: 'Project-proven', description: 'Interactive web apps with clean, dependency-free code and localStorage.' },
-      { name: 'Data Structures & Algorithms (DSA)', group: 'Core Computer Science', level: 'Core strength', description: 'Sorting, searching, trees, graphs and hashing — visualised step by step in my simulator.' },
-      { name: 'Programming Fundamentals (PF)', group: 'Core Computer Science', level: 'Coursework', description: 'Logic building, control flow, functions and breaking problems into clear steps — the foundation of my coding.' },
-      { name: 'Software Engineering (SE)', group: 'Core Computer Science', level: 'Coursework', description: 'Software development life cycle, requirements, design and testing — building software that is organised and maintainable.' },
-      { name: 'DBMS / SQL', group: 'Core Computer Science', level: 'Coursework', description: 'Database Management Systems: relational tables, SQL queries and designing clean, well-structured data.' },
-      { name: 'ICT', group: 'Core Computer Science', level: 'Coursework', description: 'Information & Communication Technology: computer systems, networks and the digital tools behind modern software.' },
-      { name: 'HTML & CSS', group: 'Web & Tools', level: 'Project-proven', description: 'Responsive, mobile-first pages that look professional on every screen size.' },
-      { name: 'Git & GitHub', group: 'Web & Tools', level: 'Project-proven', description: 'Version control and well-documented repositories, with clear READMEs for every project.' },
-      { name: 'Vercel & Supabase', group: 'Web & Tools', level: 'Project-proven', description: 'Deploying live websites on Vercel with Supabase-backed contact forms and stored messages.' }
+      { name: 'C / C++', group: 'Programming Languages', level: 'Core strength', percent: 85, description: 'Systems programming, pointers, memory management and data structures — built from the ground up.' },
+      { name: 'Java', group: 'Programming Languages', level: 'Coursework + projects', percent: 80, description: 'Studied Java and object-oriented design; built the DSA Concept Simulator desktop app with Java Swing.' },
+      { name: 'Python', group: 'Programming Languages', level: 'Coursework', percent: 75, description: 'Studied Python for problem solving, scripting and automation of everyday tasks.' },
+      { name: 'JavaScript', group: 'Programming Languages', level: 'Project-proven', percent: 75, description: 'Interactive web apps with clean, dependency-free code and localStorage.' },
+      { name: 'Data Structures & Algorithms (DSA)', group: 'Core Computer Science', level: 'Core strength', percent: 85, description: 'Sorting, searching, trees, graphs and hashing — visualised step by step in my simulator.' },
+      { name: 'Programming Fundamentals (PF)', group: 'Core Computer Science', level: 'Coursework', percent: 90, description: 'Logic building, control flow, functions and breaking problems into clear steps — the foundation of my coding.' },
+      { name: 'Software Engineering (SE)', group: 'Core Computer Science', level: 'Coursework', percent: 80, description: 'Software development life cycle, requirements, design and testing — building software that is organised and maintainable.' },
+      { name: 'DBMS / SQL', group: 'Core Computer Science', level: 'Coursework', percent: 80, description: 'Database Management Systems: relational tables, SQL queries and designing clean, well-structured data.' },
+      { name: 'ICT', group: 'Core Computer Science', level: 'Coursework', percent: 85, description: 'Information & Communication Technology: computer systems, networks and the digital tools behind modern software.' },
+      { name: 'HTML & CSS', group: 'Web & Tools', level: 'Project-proven', percent: 85, description: 'Responsive, mobile-first pages that look professional on every screen size.' },
+      { name: 'Git & GitHub', group: 'Web & Tools', level: 'Project-proven', percent: 80, description: 'Version control and well-documented repositories, with clear READMEs for every project.' },
+      { name: 'Vercel & Supabase', group: 'Web & Tools', level: 'Project-proven', percent: 75, description: 'Deploying live websites on Vercel with Supabase-backed contact forms and stored messages.' }
     ],
     projects: [
       {
@@ -157,11 +157,13 @@
       var cards = byGroup[g].map(function (s) {
         var pct = (typeof s.percent === 'number') ? Math.max(0, Math.min(100, s.percent)) : null;
         var bar = pct === null ? '' :
-          '<div class="skill-bar"><span data-w="' + pct + '%"></span></div>';
-        var label = s.level || (pct === null ? '' : pct + '%');
+          '<div class="skill-bar" role="progressbar" aria-label="' + esc(s.name) + ' proficiency" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span data-w="' + pct + '%"></span></div>';
+        var label = pct === null ? esc(s.level || '') :
+          '<span data-count="' + pct + '">0</span>%';
         return '<div class="skill-card reveal visible">' +
-          '<div class="skill-head"><span class="skill-name">' + esc(s.name) + '</span>' +
-          '<span class="skill-pct">' + esc(label) + '</span></div>' + bar +
+          '<div class="skill-head"><span class="skill-name">' + esc(s.name) +
+          (s.level ? '<small class="skill-level">' + esc(s.level) + '</small>' : '') + '</span>' +
+          '<span class="skill-pct">' + label + '</span></div>' + bar +
           '<p class="skill-desc">' + esc(s.description) + '</p></div>';
       }).join('');
       return '<div class="skill-group"><h3 class="skill-group-title">' + esc(g) + '</h3>' +
@@ -290,7 +292,7 @@
 
     animateCounter(document.getElementById('count-skills'), (data.skills || []).length);
     animateCounter(document.getElementById('count-projects'), (data.projects || []).length);
-    animateCounter(document.getElementById('count-tools'), lines(s.tools).length);
+    animateCounter(document.getElementById('count-live'), (data.projects || []).filter(function (p) { return p.live; }).length || 3);
     startTyping();
     animateDataCounters();
   }
@@ -480,7 +482,7 @@
     });
     var skills = skillGroups.map(function (g) {
       return '<h3>' + esc(g) + '</h3><ul>' + skillsByGroup[g].map(function (sk) {
-        return '<li><strong>' + esc(sk.name) + '</strong> — ' + esc(sk.description || sk.level || '') + '</li>';
+        return '<li><strong>' + esc(sk.name) + '</strong>' + (typeof sk.percent === 'number' ? ' — <strong>' + sk.percent + '%</strong>' : '') + ' — ' + esc(sk.description || sk.level || '') + '</li>';
       }).join('') + '</ul>';
     }).join('');
     var projects = (data.projects || []).map(function (pr) {
@@ -508,12 +510,20 @@
       'Email: ' + esc(s.contact_email || '') + ' · Pakistan, open to remote</p>' +
       '<h2>About</h2><p>' + esc(s.about_p1 || '') + '</p><p>' + esc(s.about_p2 || '') + '</p>' +
       '<h2>Education &amp; Honours</h2><ul>' +
-      '<li><strong>Campus Honor Roll</strong> — COMSATS University Islamabad, Abbottabad Campus · SGPA <strong>3.89/4.00</strong>, 2nd Semester (Spring 2026)</li>' +
+      '<li><strong>Campus Honor Roll</strong> — COMSATS University Islamabad, Abbottabad Campus · SGPA <strong>3.89/4.00 (97.3%)</strong>, 2nd Semester (Spring 2026)</li>' +
       '<li><strong>BCS (BS Computer Science)</strong> — COMSATS University Abbottabad · Focus: systems programming &amp; cybersecurity</li>' +
-      '<li><strong>Intermediate (Pre-Engineering), 2025</strong> — BISE Faisalabad · <strong>989/1200, Grade A+</strong> · The New City Higher Secondary School (Boys), Chak Jhumra, Faisalabad</li>' +
-      '<li><strong>Matric (Science Group), 2022</strong> — BISE Faisalabad · <strong>1027/1100, Grade A+</strong> · Workers Welfare High School (Boys), Sahianwala</li>' +
+      '<li><strong>Intermediate (Pre-Engineering), 2025</strong> — BISE Faisalabad · <strong>989/1200, Grade A+ (82.4%)</strong> · The New City Higher Secondary School (Boys), Chak Jhumra, Faisalabad</li>' +
+      '<li><strong>Matric (Science Group), 2022</strong> — BISE Faisalabad · <strong>1027/1100, Grade A+ (93.4%)</strong> · Workers Welfare High School (Boys), Sahianwala</li>' +
       '<li><strong>Spoken English Certificate, 2023</strong> — University of Agriculture, Faisalabad (Professional Training &amp; Skill Development Centre), Aug–Oct 2023</li></ul>' +
-      '<h2>Skills</h2>' + skills +
+      '<h2>Experience</h2><ul>' +
+      '<li><strong>BCS Student, COMSATS University Abbottabad</strong> — Campus Honor Roll, SGPA 3.89/4.00 (97.3%); coursework in Python, Java, DSA, Software Engineering, DBMS, Programming Fundamentals and ICT.</li>' +
+      '<li><strong>Musk Presents</strong> — live business website with a Supabase-backed contact system (<a href="https://muskpresents.vercel.app">muskpresents.vercel.app</a>).</li>' +
+      '<li><strong>CMAWORLD Portfolio</strong> — this portfolio: CV generator, contact form with monitoring, admin dashboard (<a href="https://cmaworld.vercel.app">cmaworld.vercel.app</a>).</li>' +
+      '<li><strong>Smart Exam Revision Planner</strong> — live study tool ranking revision topics by priority (<a href="https://smart-exam-revision-planner.vercel.app">smart-exam-revision-planner.vercel.app</a>).</li>' +
+      '<li><strong>DSA Concept Simulator</strong> (Java), <strong>School Management System</strong> (OOP, private repository), <strong>C Language</strong> learning library (15 programs).</li></ul>' +
+      '<p><strong>Languages:</strong> Urdu · English (Spoken English course completed, University of Agriculture Faisalabad, 2023).</p>' +
+      '<p><strong>Currently focused on:</strong> systems programming, cybersecurity, DSA problem solving and full-stack web basics.</p>' +
+      '<h2>Skills</h2><p class="sub">Percentages show proficiency based on coursework and projects.</p>' + skills +
       '<p><strong>Tools:</strong> ' + esc(lines(s.tools).join(', ')) + '</p>' +
       '<h2>Projects</h2><ul>' + projects + '</ul>' +
       '<h2>Services</h2><p>Website development, software in C / C++, Java and Python, DSA &amp; problem solving, student and business tools, GitHub &amp; Vercel deployment.</p>' +

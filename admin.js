@@ -40,6 +40,37 @@
     show('login');
   }
 
+  /* ---------- Setup status notice ----------
+     Shows exactly which environment variables still need to be added
+     in Vercel (names only, never values) instead of a broken page. */
+  function setupNoticeHtml(status) {
+    if (!status || status.configured) return '';
+    var missing = [];
+    if (!status.adminPasswordSet) missing.push('<code>ADMIN_PASSWORD</code>');
+    if (!status.supabaseConfigured) missing.push('<code>SUPABASE_SECRET_KEY</code>');
+    return '<strong>One-time setup needed:</strong> add ' + missing.join(' and ') +
+      ' in Vercel → project <strong>chaudhary-muhammad-ahmad-portfolio</strong> → Settings → Environment Variables, then redeploy. ' +
+      'Choose the admin password yourself and copy the secret key from your Supabase dashboard — never paste either value into chat or code. ' +
+      'The public site and contact form already work without them.';
+  }
+  async function checkSetup() {
+    try {
+      var res = await fetch('/api/admin-status');
+      var status = await res.json().catch(function () { return null; });
+      var html = setupNoticeHtml(status);
+      ['setup-notice', 'dash-setup-notice'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.toggle('hidden', !html);
+      });
+    } catch (e) { /* notice is best-effort; login errors still explain */ }
+  }
+  function setOverview(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
+
   /* ---------- Login ---------- */
   document.getElementById('login-form').addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -55,7 +86,12 @@
         body: JSON.stringify({ password: pw }),
       });
       var data = await res.json().catch(function () { return {}; });
-      if (!res.ok) throw new Error(data.error || 'Login failed');
+      if (!res.ok) {
+        checkSetup();
+        throw new Error(res.status === 500
+          ? 'Admin is not set up yet — see the setup notice above.'
+          : (data.error || 'Login failed'));
+      }
       token = data.token;
       sessionStorage.setItem('admin_token', token);
       document.getElementById('pw').value = '';
@@ -71,13 +107,19 @@
   document.getElementById('logout-btn').addEventListener('click', logout);
 
   /* ---------- Tabs ---------- */
-  document.querySelectorAll('.tab').forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('active'); });
-      document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
-      tab.classList.add('active');
-      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+  function activateTab(name) {
+    document.querySelectorAll('.tab').forEach(function (t) {
+      t.classList.toggle('active', t.dataset.tab === name);
     });
+    document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+    var panel = document.getElementById('panel-' + name);
+    if (panel) panel.classList.add('active');
+  }
+  document.querySelectorAll('.tab').forEach(function (tab) {
+    tab.addEventListener('click', function () { activateTab(tab.dataset.tab); });
+  });
+  document.querySelectorAll('[data-goto]').forEach(function (card) {
+    card.addEventListener('click', function () { activateTab(card.dataset.goto); });
   });
 
   /* ---------- Settings ---------- */
@@ -102,6 +144,7 @@
 
   async function loadSettings() {
     var rows = await api('/api/admin-content?resource=settings');
+    setOverview('ov-settings', rows.length);
     var map = {};
     rows.forEach(function (r) { map[r.key] = r.value; });
     var html = SETTING_FIELDS.map(function (f) {
@@ -150,6 +193,7 @@
 
   async function loadSkills() {
     var list = await api('/api/admin-content?resource=skills');
+    setOverview('ov-skills', list.length);
     document.getElementById('skills-list').innerHTML = list.map(function (s) {
       return '<div class="item"><div class="item-head"><strong>' + esc(s.name) + '</strong>' +
         '<span class="item-meta">' + esc(s.percent) + '%</span></div>' +
@@ -233,6 +277,7 @@
 
   async function loadProjects() {
     var list = await api('/api/admin-content?resource=projects');
+    setOverview('ov-projects', list.length);
     document.getElementById('projects-list').innerHTML = list.map(function (p) {
       return '<div class="item"><div class="item-head"><strong>' + esc(p.title) + '</strong>' +
         '<span class="item-meta">' + esc(p.language || '') + '</span></div>' +
@@ -308,6 +353,7 @@
   /* ---------- Messages ---------- */
   async function loadMessages() {
     var list = await api('/api/admin-content?resource=messages');
+    setOverview('ov-messages', list.length);
     document.getElementById('msg-count').textContent = list.length ? '(' + list.length + ')' : '';
     document.getElementById('messages-list').innerHTML = list.map(function (m) {
       var date = new Date(m.created_at).toLocaleString();
@@ -327,12 +373,14 @@
   }
 
   async function loadAll() {
-    try {
-      await Promise.all([loadSettings(), loadSkills(), loadProjects(), loadMessages()]);
-    } catch (err) {
-      console.error(err);
-    }
+    checkSetup();
+    var results = await Promise.allSettled(
+      [loadSettings(), loadSkills(), loadProjects(), loadMessages()]
+    );
+    var failed = results.some(function (r) { return r.status === 'rejected'; });
+    if (failed) checkSetup();
   }
 
+  checkSetup();
   if (token) { show('dash'); loadAll(); } else { show('login'); }
 })();
