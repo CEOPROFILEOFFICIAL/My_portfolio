@@ -10,6 +10,19 @@
 (function () {
   'use strict';
 
+  // Photo fallback without inline handlers (keeps CSP script-src strict).
+  document.querySelectorAll('img[data-fallback]').forEach(function (img) {
+    img.addEventListener('error', function handler() {
+      img.removeEventListener('error', handler);
+      if (img.getAttribute('src') !== img.dataset.fallback) {
+        img.addEventListener('error', function () { img.remove(); }, { once: true });
+        img.src = img.dataset.fallback;
+      } else {
+        img.remove();
+      }
+    });
+  });
+
   function esc(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')

@@ -4,6 +4,11 @@
       "source": "/profile.jpg",
       "destination": "https://chezhgwolzjgxjmgotfq.supabase.co/storage/v1/object/public/portfolio-images/1798706671717-profile.jpg",
       "permanent": false
+    },
+    {
+      "source": "/profile.svg",
+      "destination": "https://chezhgwolzjgxjmgotfq.supabase.co/storage/v1/object/public/portfolio-images/1798706671717-profile.jpg",
+      "permanent": false
     }
   ],
   "headers": [
