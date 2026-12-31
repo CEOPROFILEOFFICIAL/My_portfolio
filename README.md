@@ -17,11 +17,16 @@
 **[cmaworld.vercel.app](https://cmaworld.vercel.app)**
 — open it to see the portfolio live, with CGPA 3.89 and all projects.
 
+**Connect:** [GitHub](https://github.com/CEOPROFILEOFFICIAL) ·
+[LinkedIn](https://www.linkedin.com/in/ch-m-ahmad-98756a383)
+
 My personal portfolio website. I am a BCS student at **COMSATS University
 Abbottabad** with a **CGPA of 3.89**, focused on systems programming and
-cybersecurity. Dark modern one-pager with animated hero, CGPA highlights,
-skills, **all of my GitHub projects**, journey timeline, a contact form, and
-a full **admin panel**.
+cybersecurity. Dark modern one-pager with an animated hero, a flip/drag **signature card**,
+CGPA highlights, **services**, **education & honours**, skills,
+**all of my GitHub projects**, journey timeline, **FAQ**, a working
+contact form, a **Download CV** button that generates a printable CV from
+the portfolio data, and a full **admin panel**.
 
 ## Projects shown on the site
 
@@ -40,7 +45,9 @@ So the page never looks empty, even before the database is configured.
 
 - **Frontend:** hand-written HTML, CSS and JavaScript (no frameworks)
 - **Hosting:** Vercel (static + serverless functions)
-- **Database & storage:** Supabase (Postgres + Storage bucket `portfolio-images`)
+- **Database & storage:** Supabase (Postgres `pf_*` tables + Storage bucket `portfolio-images`)
+- **Contact:** saves to Supabase `pf_messages` through the `pf-contact`
+  Edge Function, so it works with no secret stored in Vercel
 - **Admin:** password-protected panel at `/admin.html`
 
 ## Admin panel
@@ -60,9 +67,13 @@ Open `/admin.html` on the live site and log in with the admin password
 ### 1. Database (one-time)
 
 In the Supabase dashboard go to **SQL Editor → New query**, paste the contents
-of `supabase/schema.sql` and run it. This creates the `messages`,
-`site_settings`, `skills` and `projects` tables with row-level security
-enabled (only the secret key can access them).
+of `supabase/schema.sql` and run it. This creates the `pf_messages`,
+`pf_site_settings`, `pf_skills` and `pf_projects` tables with row-level
+security enabled (only the secret key / Edge Function can access them).
+The `pf_` prefix keeps them separate from other projects in the same
+Supabase project. Deploy `supabase/functions/pf-contact` as an Edge
+Function (JWT verification off — it validates input itself) so the
+contact form can save messages without any Vercel secret.
 
 ### 2. Environment variables (Vercel)
 
@@ -74,7 +85,10 @@ In the Vercel project go to **Settings → Environment Variables** and add:
 | `SUPABASE_SECRET_KEY` | The secret API key (`sb_secret_…`)                 |
 | `ADMIN_PASSWORD`      | Your chosen admin-panel password                   |
 
-Redeploy after adding them.
+These are only needed for the **admin panel** (editing content and reading
+messages). The public site and contact form already work without them.
+Never paste the secret key or admin password into chat or code — add them
+only in the Vercel dashboard. Redeploy after adding them.
 
 ### 3. Seed content
 
@@ -101,7 +115,8 @@ the folder directly with the Vercel CLI / MCP server.
 │   ├── admin-content.js# CRUD for settings/skills/projects/messages (token auth)
 │   └── admin-upload.js # image upload to Supabase Storage (token auth)
 └── supabase/
-    └── schema.sql      # all tables
+    ├── schema.sql      # pf_* tables
+    └── functions/pf-contact/index.ts  # contact Edge Function
 ```
 
 ---

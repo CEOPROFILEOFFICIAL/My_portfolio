@@ -41,6 +41,7 @@
       contact_email: 'muhammadahmad.93152@gmail.com',
       contact_github_url: 'https://github.com/CEOPROFILEOFFICIAL',
       contact_github_label: 'github.com/CEOPROFILEOFFICIAL',
+      contact_linkedin_url: 'https://www.linkedin.com/in/ch-m-ahmad-98756a383',
       contact_location: 'Pakistan · Open to remote',
       tools: 'Git\nGitHub\nVercel\nSupabase\nMaven\nSQLite\nGCC'
     },
@@ -85,7 +86,7 @@
         description: 'This portfolio website — a dark, modern one-pager with skills, projects, journey timeline, a contact form and a full admin panel. CGPA 3.89, COMSATS University Abbottabad.',
         tags: ['HTML', 'CSS', 'JavaScript', 'Vercel', 'Supabase'],
         github: 'https://github.com/CEOPROFILEOFFICIAL/My_portfolio',
-        live: '/'
+        live: 'https://cmaworld.vercel.app'
       },
       {
         title: 'C Language — Basics to Advanced',
@@ -197,19 +198,42 @@
     }).join('');
   }
 
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function animateCounter(el, target) {
     if (!el) return;
+    if (reducedMotion) { el.textContent = target + '+'; return; }
     var start = null;
     function step(ts) {
       if (!start) start = ts;
       var p = Math.min((ts - start) / 1200, 1);
       el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + '+';
       if (p < 1) requestAnimationFrame(step);
+      else el.textContent = target + '+';
     }
     requestAnimationFrame(step);
   }
+  function animateDataCounters() {
+    document.querySelectorAll('[data-count]').forEach(function (el) {
+      var target = parseFloat(el.getAttribute('data-count'));
+      var decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+      if (!isFinite(target)) return;
+      if (reducedMotion) { el.textContent = target.toFixed(decimals); return; }
+      var start = null;
+      function step(ts) {
+        if (!start) start = ts;
+        var p = Math.min((ts - start) / 1400, 1);
+        var v = target * (1 - Math.pow(1 - p, 3));
+        el.textContent = v.toFixed(decimals);
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = target.toFixed(decimals);
+      }
+      requestAnimationFrame(step);
+    });
+  }
 
+  var currentData = FALLBACK;
   function applyContent(data) {
+    currentData = data;
     var s = data.settings || {};
     setText('hero-badge', s.hero_badge);
     setText('hero-title', s.hero_title);
@@ -248,6 +272,7 @@
     animateCounter(document.getElementById('count-projects'), (data.projects || []).length);
     animateCounter(document.getElementById('count-tools'), lines(s.tools).length);
     startTyping();
+    animateDataCounters();
   }
 
   /* Merge admin-panel (database) content over the built-in content.
@@ -356,7 +381,7 @@
     fetch('/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: name, email: email, message: message })
+      body: JSON.stringify({ name: name, email: email, message: message, website: (document.getElementById('cf-website') || {}).value || '' })
     })
       .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
       .then(function (r) {
@@ -382,6 +407,107 @@
         submitBtn.textContent = 'Send Message';
       });
   });
+
+
+  /* ---------- Signature card: flip + drag tilt ---------- */
+  var sigCard = document.getElementById('sig-card');
+  if (sigCard) {
+    var sigInner = sigCard.querySelector('.sig-inner');
+    var drag = null;
+    function flipCard() {
+      var flipped = sigCard.classList.toggle('flipped');
+      sigCard.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+      sigInner.style.transform = '';
+    }
+    sigCard.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); }
+    });
+    sigCard.addEventListener('pointerdown', function (e) {
+      drag = { x: e.clientX, y: e.clientY, moved: false };
+      sigCard.setPointerCapture && e.pointerId !== undefined && sigCard.setPointerCapture(e.pointerId);
+    });
+    sigCard.addEventListener('pointermove', function (e) {
+      if (!drag || reducedMotion) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 8) drag.moved = true;
+      if (drag.moved) {
+        var base = sigCard.classList.contains('flipped') ? 180 : 0;
+        var ry = base + Math.max(-22, Math.min(22, dx / 6));
+        var rx = Math.max(-14, Math.min(14, -dy / 8));
+        sigInner.style.transform = 'rotateY(' + ry + 'deg) rotateX(' + rx + 'deg)';
+      }
+    });
+    function endDrag() {
+      if (!drag) return;
+      var wasDrag = drag.moved;
+      drag = null;
+      sigInner.style.transform = '';
+      if (!wasDrag) flipCard();
+    }
+    sigCard.addEventListener('pointerup', endDrag);
+    sigCard.addEventListener('pointercancel', function () { drag = null; sigInner.style.transform = ''; });
+  }
+
+  /* ---------- Downloadable CV, generated from portfolio data ---------- */
+  function buildCvHtml(data) {
+    var s = data.settings || {};
+    var skills = (data.skills || []).map(function (sk) {
+      return '<li><strong>' + esc(sk.name) + '</strong> — ' + esc(sk.description || sk.level || '') + '</li>';
+    }).join('');
+    var projects = (data.projects || []).map(function (pr) {
+      var links = [];
+      if (pr.live) links.push('<a href="' + esc(pr.live === '/' ? 'https://cmaworld.vercel.app' : pr.live) + '">Live</a>');
+      if (pr.github) links.push('<a href="' + esc(pr.github) + '">GitHub</a>');
+      if (pr.privateRepo) links.push('Private repository');
+      return '<li><strong>' + esc(pr.title) + '</strong> (' + esc(pr.language || 'Web') + ') — ' +
+        esc(pr.description) + (links.length ? ' [' + links.join(' · ') + ']' : '') + '</li>';
+    }).join('');
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+      '<title>CV — Chaudhary Muhammad Ahmad</title><style>' +
+      'body{font-family:Georgia,serif;color:#111;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.55}' +
+      'h1{margin:0;font-size:28px}h2{border-bottom:2px solid #0a7a5c;padding-bottom:4px;margin-top:28px;font-size:18px}' +
+      '.sub{color:#444}.cgpa{font-size:20px;font-weight:bold;color:#0a7a5c}li{margin-bottom:8px}' +
+      'a{color:#0a5c8a}@media print{body{margin:12px auto}.no-print{display:none}}' +
+      '</style></head><body>' +
+      '<p class="no-print" style="background:#eef7f3;padding:10px 14px;border-radius:8px">Use your browser\'s Print → Save as PDF to download this CV.</p>' +
+      '<h1>Chaudhary Muhammad Ahmad</h1>' +
+      '<p class="sub">BCS Student · COMSATS University Abbottabad · Systems Programming &amp; Cybersecurity</p>' +
+      '<p class="cgpa">CGPA 3.89</p>' +
+      '<p>Portfolio: <a href="https://cmaworld.vercel.app">cmaworld.vercel.app</a> · ' +
+      'GitHub: <a href="https://github.com/CEOPROFILEOFFICIAL">github.com/CEOPROFILEOFFICIAL</a> · ' +
+      'LinkedIn: <a href="https://www.linkedin.com/in/ch-m-ahmad-98756a383">linkedin.com/in/ch-m-ahmad-98756a383</a> · ' +
+      'Email: ' + esc(s.contact_email || '') + ' · Pakistan, open to remote</p>' +
+      '<h2>About</h2><p>' + esc(s.about_p1 || '') + '</p><p>' + esc(s.about_p2 || '') + '</p>' +
+      '<h2>Education</h2><p><strong>BCS (BS Computer Science)</strong> — COMSATS University Abbottabad<br>CGPA <strong>3.89</strong> · Focus: systems programming &amp; cybersecurity</p>' +
+      '<h2>Skills</h2><ul>' + skills + '</ul>' +
+      '<p><strong>Tools:</strong> ' + esc(lines(s.tools).join(', ')) + '</p>' +
+      '<h2>Projects</h2><ul>' + projects + '</ul>' +
+      '<h2>Services</h2><p>Website development, software in C / C++, Java and Python, DSA &amp; problem solving, student and business tools, GitHub &amp; Vercel deployment.</p>' +
+      '<p class="sub">Available for projects and internships.</p>' +
+      '</body></html>';
+  }
+  var cvBtn = document.getElementById('download-cv');
+  if (cvBtn) {
+    cvBtn.addEventListener('click', function () {
+      var html = buildCvHtml(currentData || FALLBACK);
+      var win = window.open('', '_blank');
+      if (win) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        win.focus();
+        setTimeout(function () { try { win.print(); } catch (e) {} }, 400);
+      } else {
+        var blob = new Blob([html], { type: 'text/html' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Chaudhary-Muhammad-Ahmad-CV.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    });
+  }
 
   document.getElementById('year').textContent = new Date().getFullYear();
 })();

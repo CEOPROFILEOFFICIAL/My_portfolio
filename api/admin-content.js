@@ -31,6 +31,9 @@ function sb(url, key, path, method = 'GET', body) {
 }
 
 const TABLES = ['skills', 'projects', 'messages'];
+// Portfolio tables use a pf_ prefix so they never clash with other
+// projects (e.g. Musk Presents mp_messages) in the same Supabase project.
+const TABLE_NAME = { skills: 'pf_skills', projects: 'pf_projects', messages: 'pf_messages' };
 
 export default async function handler(req, res) {
   if (!authorized(req)) {
@@ -48,13 +51,13 @@ export default async function handler(req, res) {
     // ---- site_settings ----
     if (resource === 'settings') {
       if (req.method === 'GET') {
-        const r = await sb(url, key, 'site_settings?select=key,value&order=key.asc');
+        const r = await sb(url, key, 'pf_site_settings?select=key,value&order=key.asc');
         return res.status(r.status).json(await r.json());
       }
       if (req.method === 'PUT') {
         const entries = Object.entries(req.body && req.body.settings ? req.body.settings : {});
         for (const [k, v] of entries) {
-          const r = await sb(url, key, 'site_settings', 'POST', { key: k, value: String(v == null ? '' : v) });
+          const r = await sb(url, key, 'pf_site_settings', 'POST', { key: k, value: String(v == null ? '' : v) });
           if (!r.ok) throw new Error(`settings upsert failed (${r.status})`);
         }
         return res.status(200).json({ ok: true });
@@ -66,22 +69,22 @@ export default async function handler(req, res) {
     if (TABLES.includes(resource)) {
       if (req.method === 'GET') {
         const order = resource === 'messages' ? 'created_at.desc' : 'sort_order.asc,id.asc';
-        const r = await sb(url, key, `${resource}?select=*&order=${order}&limit=200`);
+        const r = await sb(url, key, `${TABLE_NAME[resource]}?select=*&order=${order}&limit=200`);
         return res.status(r.status).json(await r.json());
       }
       if (req.method === 'POST') {
         if (resource === 'messages') return res.status(405).json({ error: 'Method not allowed' });
-        const r = await sb(url, key, resource, 'POST', req.body || {});
+        const r = await sb(url, key, TABLE_NAME[resource], 'POST', req.body || {});
         return res.status(r.status).json(await r.json());
       }
       if (req.method === 'PUT') {
         if (!id || resource === 'messages') return res.status(400).json({ error: 'Missing id' });
-        const r = await sb(url, key, `${resource}?id=eq.${encodeURIComponent(id)}`, 'PATCH', req.body || {});
+        const r = await sb(url, key, `${TABLE_NAME[resource]}?id=eq.${encodeURIComponent(id)}`, 'PATCH', req.body || {});
         return res.status(r.status).json(await r.json());
       }
       if (req.method === 'DELETE') {
         if (!id) return res.status(400).json({ error: 'Missing id' });
-        const r = await sb(url, key, `${resource}?id=eq.${encodeURIComponent(id)}`, 'DELETE');
+        const r = await sb(url, key, `${TABLE_NAME[resource]}?id=eq.${encodeURIComponent(id)}`, 'DELETE');
         if (!r.ok) throw new Error(`delete failed (${r.status})`);
         return res.status(200).json({ ok: true });
       }
