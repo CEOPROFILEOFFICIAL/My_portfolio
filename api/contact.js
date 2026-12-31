@@ -1,9 +1,7 @@
 // Vercel Serverless Function — receives the contact form and stores it in Supabase.
-// Two ways it can save, in order:
-//  1. Directly, if SUPABASE_URL + SUPABASE_SECRET_KEY are set in Vercel.
-//  2. Through the Supabase Edge Function "pf-contact", which keeps the
-//     service-role key inside Supabase — so contact works even before
-//     any secret is added to Vercel. No secret ever reaches the browser.
+// It saves through the Supabase Edge Function "pf-contact", which keeps
+// the service-role key inside Supabase — so no secret is stored in
+// Vercel or ever reaches the browser.
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -26,29 +24,14 @@ export default async function handler(req, res) {
   }
 
   const payload = { name: name.trim(), email: email.trim(), message: message.trim() };
-  const url = process.env.SUPABASE_URL || 'https://chezhgwolzjgxjmgotfq.supabase.co';
-  const key = process.env.SUPABASE_SECRET_KEY;
+  const url = (process.env.SUPABASE_URL || 'https://chezhgwolzjgxjmgotfq.supabase.co').replace(/\/$/, '');
 
   try {
-    let resp;
-    if (key) {
-      resp = await fetch(`${url}/rest/v1/pf_messages`, {
-        method: 'POST',
-        headers: {
-          apikey: key,
-          Authorization: `Bearer ${key}`,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal',
-        },
-        body: JSON.stringify(payload),
-      });
-    } else {
-      resp = await fetch(`${url}/functions/v1/pf-contact`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-    }
+    const resp = await fetch(`${url}/functions/v1/pf-contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
     if (!resp.ok) {
       console.error('Contact save failed:', resp.status);
       return res.status(502).json({ error: 'Could not save your message. Please try again.' });

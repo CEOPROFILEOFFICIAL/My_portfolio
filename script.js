@@ -194,7 +194,7 @@
     if (!p.live && !p.github && p.link) {
       out += '<a class="project-btn" href="' + esc(p.link) + '" target="_blank" rel="noopener">Open ↗</a>';
     }
-    if (p.privateRepo) {
+    if (p.privateRepo || /private/i.test(p.status || '')) {
       out += '<span class="project-btn project-btn-private" aria-label="Private repository">🔒 Private repository</span>';
     }
     return out ? '<div class="project-actions">' + out + '</div>' : '';
@@ -283,6 +283,12 @@
       document.getElementById('social-github').href = s.contact_github_url;
       document.getElementById('info-github').href = s.contact_github_url;
     }
+    if (s.contact_linkedin_url) {
+      var li1 = document.getElementById('social-linkedin');
+      var li2 = document.getElementById('info-linkedin');
+      if (li1) li1.href = s.contact_linkedin_url;
+      if (li2) li2.href = s.contact_linkedin_url;
+    }
     var r = lines(s.hero_roles);
     if (r.length) roles = r;
 
@@ -306,12 +312,29 @@
     Object.keys(db.settings || {}).forEach(function (k) {
       if (db.settings[k]) settings[k] = db.settings[k];
     });
+    /* Database rows with the same name/title REPLACE the built-in item
+       (so admin-panel edits go live), keeping built-in fields the
+       database does not store (group, level, links, private flag).
+       Extra database items are appended. Built-in content is the
+       safety net if the database is empty or unreachable. */
     function mergeByTitle(base, extra, key) {
-      var seen = {};
-      base.forEach(function (item) { seen[String(item[key] || '').toLowerCase()] = true; });
-      var out = base.slice();
+      var out = base.map(function (item) { return Object.assign({}, item); });
+      var index = {};
+      out.forEach(function (item, i) { index[String(item[key] || '').toLowerCase()] = i; });
       (extra || []).forEach(function (item) {
-        if (item && item[key] && !seen[String(item[key]).toLowerCase()]) out.push(item);
+        if (!item || !item[key]) return;
+        var k = String(item[key]).toLowerCase();
+        if (k in index) {
+          var merged = Object.assign({}, out[index[k]]);
+          Object.keys(item).forEach(function (field) {
+            var v = item[field];
+            if (v !== '' && v != null && !(Array.isArray(v) && !v.length)) merged[field] = v;
+          });
+          out[index[k]] = merged;
+        } else {
+          index[k] = out.length;
+          out.push(item);
+        }
       });
       return out;
     }

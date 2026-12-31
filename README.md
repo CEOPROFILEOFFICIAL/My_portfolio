@@ -83,59 +83,45 @@ So the page never looks empty, even before the database is configured.
 - **Database & storage:** Supabase (Postgres `pf_*` tables + Storage bucket `portfolio-images`)
 - **Contact:** saves to Supabase `pf_messages` through the `pf-contact`
   Edge Function, so it works with no secret stored in Vercel
-- **Admin:** password-protected panel at `/admin.html`
+- **Admin:** password-protected dashboard at `/admin.html`, connected to
+  Supabase through the `pf-admin` Edge Function — no secret stored in Vercel
 
 ## Admin panel
 
-Open `/admin.html` on the live site and log in with the admin password
-(`ADMIN_PASSWORD` env var). From there you can:
+Open `/admin.html` on the live site. The dashboard is connected to
+Supabase through the `pf-admin` Edge Function, so **no environment
+variables or secret keys are needed in Vercel** — the Supabase
+service-role key never leaves Supabase.
 
-- **Overview** — dashboard cards for messages, skills, projects and settings,
-  plus a clear setup notice if the environment variables below are missing.
-- **Site Settings** — edit hero text, typing roles, bio, about paragraphs,
-  facts, tool chips, contact email / GitHub / location. Changes go live instantly.
-- **Skills** — add, edit, delete skills with proficiency bars.
-- **Projects** — add, edit, delete projects, upload a project image
-  (stored in Supabase Storage).
+- **First-time setup** — enter the one-time setup code (sent to the
+  owner) and choose your own admin password. Only a salted hash of the
+  password is stored, in the private `pf_admin_auth` table. The setup
+  code expires after 24 hours and stops working once the password is set.
+- **Overview** — dashboard cards for messages, skills, projects, settings.
 - **Messages** — read and delete contact-form submissions.
+- **Skills** — add, edit, delete skills with percentages, groups and levels.
+- **Projects** — add, edit, delete projects (GitHub/live links, status),
+  upload a project image (stored in Supabase Storage).
+- **Site Settings** — edit hero text, typing roles, bio, about paragraphs,
+  facts, tool chips, contact links; also change the admin password.
+  Changes go live on the site.
 
-## Setup
+## Setup (for a fresh copy)
 
-### 1. Database (one-time)
-
-In the Supabase dashboard go to **SQL Editor → New query**, paste the contents
-of `supabase/schema.sql` and run it. This creates the `pf_messages`,
-`pf_site_settings`, `pf_skills` and `pf_projects` tables with row-level
-security enabled (only the secret key / Edge Function can access them).
-The `pf_` prefix keeps them separate from other projects in the same
-Supabase project. Deploy `supabase/functions/pf-contact` as an Edge
-Function (JWT verification off — it validates input itself) so the
-contact form can save messages without any Vercel secret.
-
-### 2. Environment variables (Vercel)
-
-In the Vercel project go to **Settings → Environment Variables** and add:
-
-| Name                  | Value                                              |
-| --------------------- | -------------------------------------------------- |
-| `SUPABASE_URL`        | Project URL, e.g. `https://xyzcompany.supabase.co` |
-| `SUPABASE_SECRET_KEY` | The secret API key (`sb_secret_…`)                 |
-| `ADMIN_PASSWORD`      | Your chosen admin-panel password                   |
-
-These are only needed for the **admin panel** (editing content and reading
-messages). The public site and contact form already work without them.
-Never paste the secret key or admin password into chat or code — add them
-only in the Vercel dashboard. Redeploy after adding them.
-
-### 3. Seed content
-
-After the tables exist, the site pulls all content from the database.
-Seed it via the admin panel, or ask your assistant to seed it for you.
-
-### 4. Deploy
-
-Push to the connected GitHub repo — Vercel deploys automatically. Or deploy
-the folder directly with the Vercel CLI / MCP server.
+1. In the Supabase dashboard go to **SQL Editor → New query**, paste
+   `supabase/schema.sql` and run it. This creates the `pf_*` tables
+   (including private `pf_admin_auth`) with row-level security on.
+   The `pf_` prefix keeps them separate from other projects.
+2. Deploy both Edge Functions with JWT verification **off** (they do
+   their own validation/auth): `supabase/functions/pf-contact` for the
+   contact form and `supabase/functions/pf-admin` for the dashboard.
+3. Create a public Storage bucket named `portfolio-images` for project
+   image uploads.
+4. Seed the `pf_admin_auth` row with a one-time setup-code hash and a
+   database-generated session secret, and seed skills/projects/settings
+   (or add them from the dashboard after first-time setup).
+5. Deploy this folder to Vercel. The only optional env var is
+   `SUPABASE_URL` (the public project URL); no secret keys are needed.
 
 ## Structure
 
@@ -148,13 +134,18 @@ the folder directly with the Vercel CLI / MCP server.
 ├── api/
 │   ├── content.js      # public content API (no auth)
 │   ├── contact.js      # contact form endpoint
-│   ├── admin-login.js  # issues signed admin tokens
-│   ├── admin-content.js# CRUD for settings/skills/projects/messages (token auth)
+│   ├── _pf-admin.js    # shared proxy helper to the pf-admin Edge Function
+│   ├── admin-login.js  # login + first-time setup (proxy)
+│   ├── admin-content.js# CRUD for settings/skills/projects/messages (proxy)
 │   ├── admin-status.js # setup status (booleans only, never secret values)
-│   └── admin-upload.js # image upload to Supabase Storage (token auth)
+│   └── admin-upload.js # image upload to Supabase Storage (proxy)
+├── profile.jpg         # profile photo (About frame, signature card, og:image)
+├── profile.svg         # same photo embedded, fallback for repo-only deploys
 └── supabase/
-    ├── schema.sql      # pf_* tables
-    └── functions/pf-contact/index.ts  # contact Edge Function
+    ├── schema.sql      # pf_* tables (incl. private pf_admin_auth)
+    └── functions/
+        ├── pf-contact/index.ts  # contact Edge Function
+        └── pf-admin/index.ts    # admin auth + CRUD Edge Function
 ```
 
 ---

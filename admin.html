@@ -78,6 +78,22 @@
       <h1>Admin Dashboard<span class="logo-dot">.</span></h1>
       <p class="sub">Private area for Chaudhary Muhammad Ahmad. Log in to read contact messages and manage skills, projects and site settings — just like the Musk Presents admin.</p>
       <div id="setup-notice" class="setup-notice hidden" role="status"></div>
+      <form id="setup-form" class="hidden">
+        <div class="field">
+          <label for="setup-code">One-time setup code</label>
+          <input id="setup-code" type="text" autocomplete="one-time-code" placeholder="XXXX-XXXX-XXXX" />
+        </div>
+        <div class="field">
+          <label for="setup-pw">Choose your admin password</label>
+          <input id="setup-pw" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+        </div>
+        <div class="field">
+          <label for="setup-pw2">Confirm password</label>
+          <input id="setup-pw2" type="password" autocomplete="new-password" placeholder="Type it again" />
+        </div>
+        <button class="btn btn-primary btn-full" type="submit" id="setup-btn">Set Password &amp; Open Dashboard</button>
+        <p class="status" id="setup-status" role="status"></p>
+      </form>
       <form id="login-form">
         <div class="field">
           <label for="pw">Admin password</label>
@@ -117,7 +133,7 @@
           <button class="overview-card" data-goto="settings"><span class="ov-icon" aria-hidden="true">⚙️</span><span class="ov-num" id="ov-settings">–</span><span class="ov-label">Site settings saved</span></button>
         </div>
         <div class="overview-note">
-          <p><strong>How this works:</strong> the public site always shows its built-in content (12 skills with percentages, 6 projects, education &amp; honours). Anything you add here is merged in on top, so the page can never look empty. Contact-form messages land in <strong>Messages</strong> — you also get a WhatsApp alert for each new one.</p>
+          <p><strong>How this works:</strong> this dashboard is connected to Supabase. Your 12 skills, 6 projects and site settings are saved in the database — edits here go live on the site. The public site also keeps built-in content as a safety net, so the page can never look empty. Contact-form messages land in <strong>Messages</strong> — you also get a WhatsApp alert for each new one.</p>
           <p style="margin-top:10px;">Live site: <a href="https://cmaworld.vercel.app">cmaworld.vercel.app</a> · GitHub: <a href="https://github.com/CEOPROFILEOFFICIAL" target="_blank" rel="noopener">CEOPROFILEOFFICIAL</a> · LinkedIn: <a href="https://www.linkedin.com/in/ch-m-ahmad-98756a383" target="_blank" rel="noopener">ch-m-ahmad-98756a383</a></p>
         </div>
       </section>
@@ -142,6 +158,15 @@
         <div class="item"><div id="settings-form"></div>
           <button class="btn btn-primary" id="save-settings">Save Settings</button>
           <p class="status" id="settings-status" role="status"></p>
+        </div>
+        <div class="item" style="margin-top:16px;">
+          <h3 style="margin-bottom:14px;">Change admin password</h3>
+          <div class="field"><label for="cur-pw">Current password</label>
+            <input id="cur-pw" type="password" autocomplete="current-password" /></div>
+          <div class="field"><label for="new-pw">New password</label>
+            <input id="new-pw" type="password" autocomplete="new-password" placeholder="At least 8 characters" /></div>
+          <button class="btn btn-primary" id="change-pw-btn">Change Password</button>
+          <p class="status" id="change-pw-status" role="status"></p>
         </div>
       </section>
     </div>

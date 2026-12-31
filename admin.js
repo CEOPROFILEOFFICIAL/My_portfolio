@@ -40,31 +40,34 @@
     show('login');
   }
 
-  /* ---------- Setup status notice ----------
-     Shows exactly which environment variables still need to be added
-     in Vercel (names only, never values) instead of a broken page. */
-  function setupNoticeHtml(status) {
-    if (!status || status.configured) return '';
-    var missing = [];
-    if (!status.adminPasswordSet) missing.push('<code>ADMIN_PASSWORD</code>');
-    if (!status.supabaseConfigured) missing.push('<code>SUPABASE_SECRET_KEY</code>');
-    return '<strong>One-time setup needed:</strong> add ' + missing.join(' and ') +
-      ' in Vercel → project <strong>chaudhary-muhammad-ahmad-portfolio</strong> → Settings → Environment Variables, then redeploy. ' +
-      'Choose the admin password yourself and copy the secret key from your Supabase dashboard — never paste either value into chat or code. ' +
-      'The public site and contact form already work without them.';
+  /* ---------- Setup status ----------
+     The dashboard is connected to Supabase through the pf-admin Edge
+     Function. On first use (no admin password yet) it shows the
+     one-time setup form: enter the setup code sent on WhatsApp and
+     choose an admin password. After that, normal password login. */
+  function applyStatus(status) {
+    var needsSetup = Boolean(status && status.needsSetup);
+    var setupForm = document.getElementById('setup-form');
+    var loginForm = document.getElementById('login-form');
+    if (setupForm) setupForm.classList.toggle('hidden', !needsSetup);
+    if (loginForm) loginForm.classList.toggle('hidden', needsSetup);
+    var html = needsSetup
+      ? '<strong>First-time setup:</strong> enter the one-time setup code you received on WhatsApp and choose your admin password. The code expires in 24 hours and stops working once the password is set.'
+      : '';
+    ['setup-notice', 'dash-setup-notice'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = html;
+      el.classList.toggle('hidden', !html);
+    });
+    return needsSetup;
   }
   async function checkSetup() {
     try {
       var res = await fetch('/api/admin-status');
       var status = await res.json().catch(function () { return null; });
-      var html = setupNoticeHtml(status);
-      ['setup-notice', 'dash-setup-notice'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (!el) return;
-        el.innerHTML = html;
-        el.classList.toggle('hidden', !html);
-      });
-    } catch (e) { /* notice is best-effort; login errors still explain */ }
+      return applyStatus(status);
+    } catch (e) { return false; }
   }
   function setOverview(id, value) {
     var el = document.getElementById(id);
@@ -88,9 +91,7 @@
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok) {
         checkSetup();
-        throw new Error(res.status === 500
-          ? 'Admin is not set up yet — see the setup notice above.'
-          : (data.error || 'Login failed'));
+        throw new Error(data.error || 'Login failed');
       }
       token = data.token;
       sessionStorage.setItem('admin_token', token);
@@ -105,6 +106,66 @@
     }
   });
   document.getElementById('logout-btn').addEventListener('click', logout);
+
+  /* ---------- First-time setup ---------- */
+  document.getElementById('setup-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var code = document.getElementById('setup-code').value.trim();
+    var pw = document.getElementById('setup-pw').value;
+    var pw2 = document.getElementById('setup-pw2').value;
+    var st = document.getElementById('setup-status');
+    var btn = document.getElementById('setup-btn');
+    st.className = 'status'; st.textContent = '';
+    if (!code) { st.textContent = 'Enter the setup code.'; st.classList.add('err'); return; }
+    if (pw.length < 8) { st.textContent = 'Password must be at least 8 characters.'; st.classList.add('err'); return; }
+    if (pw !== pw2) { st.textContent = 'Passwords do not match.'; st.classList.add('err'); return; }
+    btn.disabled = true; btn.textContent = 'Setting up…';
+    try {
+      var res = await fetch('/api/admin-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ setup: true, code: code, password: pw }),
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error(data.error || 'Setup failed');
+      token = data.token;
+      sessionStorage.setItem('admin_token', token);
+      document.getElementById('setup-code').value = '';
+      document.getElementById('setup-pw').value = '';
+      document.getElementById('setup-pw2').value = '';
+      applyStatus({ needsSetup: false });
+      show('dash');
+      loadAll();
+    } catch (err) {
+      st.textContent = err.message;
+      st.classList.add('err');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Set Password & Open Dashboard';
+    }
+  });
+
+  /* ---------- Change password ---------- */
+  document.getElementById('change-pw-btn').addEventListener('click', async function () {
+    var st = document.getElementById('change-pw-status');
+    st.className = 'status'; st.textContent = 'Saving…';
+    try {
+      var res = await api('/api/admin-content?resource=password', {
+        method: 'PUT',
+        body: JSON.stringify({
+          currentPassword: document.getElementById('cur-pw').value,
+          newPassword: document.getElementById('new-pw').value,
+        }),
+      });
+      if (res.token) { token = res.token; sessionStorage.setItem('admin_token', token); }
+      document.getElementById('cur-pw').value = '';
+      document.getElementById('new-pw').value = '';
+      st.textContent = 'Password changed.';
+      st.classList.add('ok');
+    } catch (err) {
+      st.textContent = err.message;
+      st.classList.add('err');
+    }
+  });
 
   /* ---------- Tabs ---------- */
   function activateTab(name) {
@@ -139,6 +200,7 @@
     ['contact_email', 'Contact email', 'text'],
     ['contact_github_url', 'GitHub URL', 'text'],
     ['contact_github_label', 'GitHub label', 'text'],
+    ['contact_linkedin_url', 'LinkedIn URL', 'text'],
     ['contact_location', 'Location line', 'text'],
   ];
 
@@ -185,6 +247,10 @@
       '<div class="field"><label>Percent (0–100)</label><input id="se-pct" type="number" min="0" max="100" value="' + esc(s.percent == null ? 80 : s.percent) + '"></div>' +
       '</div>' +
       '<div class="field"><label>Description</label><input id="se-desc" value="' + esc(s.description) + '"></div>' +
+      '<div class="field-row">' +
+      '<div class="field"><label>Group</label><input id="se-group" value="' + esc(s.group || s.group_name) + '" placeholder="Programming Languages"></div>' +
+      '<div class="field"><label>Level label</label><input id="se-level" value="' + esc(s.level) + '" placeholder="Coursework"></div>' +
+      '</div>' +
       '<div class="field"><label>Order</label><input id="se-order" type="number" value="' + esc(s.sort_order == null ? 0 : s.sort_order) + '"></div>' +
       '<button class="btn btn-primary" id="se-save">Save</button> ' +
       '<button class="btn-sm" id="se-cancel">Cancel</button>' +
@@ -227,6 +293,8 @@
         name: document.getElementById('se-name').value.trim(),
         percent: Math.max(0, Math.min(100, parseInt(document.getElementById('se-pct').value, 10) || 0)),
         description: document.getElementById('se-desc').value.trim(),
+        group: document.getElementById('se-group').value.trim(),
+        level: document.getElementById('se-level').value.trim(),
         sort_order: parseInt(document.getElementById('se-order').value, 10) || 0,
       };
       if (!payload.name) { st.textContent = 'Name is required.'; st.classList.add('err'); return; }
@@ -251,6 +319,11 @@
       '<div class="field"><label>Badge (e.g. C, Java, Web)</label><input id="pe-lang" value="' + esc(p.language) + '"></div>' +
       '<div class="field"><label>Link URL</label><input id="pe-link" value="' + esc(p.link) + '"></div>' +
       '</div>' +
+      '<div class="field-row">' +
+      '<div class="field"><label>GitHub URL</label><input id="pe-github" value="' + esc(p.github || p.github_url) + '"></div>' +
+      '<div class="field"><label>Live URL</label><input id="pe-live" value="' + esc(p.live || p.live_url) + '"></div>' +
+      '</div>' +
+      '<div class="field"><label>Status (Live / GitHub / Private repository)</label><input id="pe-status" value="' + esc(p.status) + '"></div>' +
       '<div class="field"><label>Tags (comma separated)</label><input id="pe-tags" value="' + esc(tags) + '"></div>' +
       '<div class="field"><label>Order</label><input id="pe-order" type="number" value="' + esc(p.sort_order == null ? 0 : p.sort_order) + '"></div>' +
       '<div class="field"><label>Project image</label>' +
@@ -335,6 +408,9 @@
         description: document.getElementById('pe-desc').value.trim(),
         language: document.getElementById('pe-lang').value.trim() || 'Web',
         link: document.getElementById('pe-link').value.trim(),
+        github: document.getElementById('pe-github').value.trim(),
+        live: document.getElementById('pe-live').value.trim(),
+        status: document.getElementById('pe-status').value.trim(),
         image_url: document.getElementById('pe-image').value.trim(),
         tags: document.getElementById('pe-tags').value.split(',').map(function (t) { return t.trim(); }).filter(Boolean),
         sort_order: parseInt(document.getElementById('pe-order').value, 10) || 0,

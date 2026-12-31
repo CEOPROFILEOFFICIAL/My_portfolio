@@ -52,3 +52,34 @@ alter table pf_projects enable row level security;
 -- Contact form also works without any Vercel secret through the
 -- Supabase Edge Function in supabase/functions/pf-contact, which
 -- inserts into pf_messages using Supabase's own service-role key.
+
+-- Admin auth (private): salted password hash + one-time setup code hash.
+-- The session secret is generated inside the database. RLS is on with no
+-- public policies and anon/authenticated have no grants, so only the
+-- pf-admin Edge Function (service role, inside Supabase) can touch it.
+create table if not exists pf_admin_auth (
+  id int primary key check (id = 1),
+  password_hash text,
+  password_salt text,
+  setup_code_hash text,
+  setup_code_salt text,
+  setup_expires_at timestamptz,
+  session_secret text not null,
+  failed_attempts int not null default 0,
+  locked_until timestamptz,
+  updated_at timestamptz default now()
+);
+alter table pf_admin_auth enable row level security;
+revoke all on pf_admin_auth from anon, authenticated;
+
+-- Extra content columns used by the admin dashboard / public site.
+alter table pf_skills add column if not exists group_name text not null default '';
+alter table pf_skills add column if not exists level text not null default '';
+alter table pf_projects add column if not exists github_url text not null default '';
+alter table pf_projects add column if not exists live_url text not null default '';
+alter table pf_projects add column if not exists status text not null default '';
+
+-- The admin dashboard is connected to Supabase through the pf-admin
+-- Edge Function (supabase/functions/pf-admin): it verifies the admin
+-- password hash, issues signed session tokens and performs CRUD on the
+-- pf_* tables. No secret key or admin password is stored in Vercel.
