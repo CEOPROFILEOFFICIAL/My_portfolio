@@ -1,4 +1,12 @@
-/* ============ Portfolio interactions + dynamic content ============ */
+/* ============ Portfolio interactions + content ============
+   Content strategy (important):
+   1. Built-in content below renders instantly, so the site is always
+      complete — even if the database is not configured yet.
+   2. If the Supabase-backed /api/content returns data (managed from
+      the admin panel), it is merged in: non-empty settings win, and
+      extra skills/projects from the admin panel are added.
+   This keeps the admin panel useful without ever showing an
+   empty or broken page. */
 (function () {
   'use strict';
 
@@ -9,23 +17,113 @@
   }
   function setText(id, value, fallback) {
     var el = document.getElementById(id);
-    if (el) el.textContent = value || fallback || '';
+    if (el && (value || fallback)) el.textContent = value || fallback;
+  }
+  function lines(value) {
+    if (Array.isArray(value)) return value.filter(Boolean);
+    return String(value || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
   }
 
-  /* ---------- Load site content from the database ---------- */
-  var roles = ['Software Engineering Student'];
-  var rolesStarted = false;
+  /* ---------- Built-in content (always shown) ---------- */
+  var FALLBACK = {
+    settings: {
+      hero_badge: 'BCS Student · COMSATS University Abbottabad',
+      hero_title: 'Chaudhary Muhammad',
+      hero_title_accent: 'Ahmad',
+      hero_roles: 'Systems Programming\nCybersecurity\nC / C++ · Java · Python\nBuilding useful software',
+      hero_bio: 'I build secure, efficient software from the ground up — from C and systems programming to Java, Python and modern web apps deployed live on Vercel.',
+      about_p1: 'I am Chaudhary Muhammad Ahmad, a BCS student at COMSATS University Abbottabad with a CGPA of 3.89. I enjoy understanding how software works under the hood — memory, pointers, algorithms and secure design.',
+      about_p2: 'My projects range from a C programming library and a Java DSA simulator to live web apps like the Smart Exam Revision Planner and Musk Presents. Every project below is real, working, and linked to its GitHub repository or live site.',
+      fact_degree: 'BCS (BS Computer Science)',
+      fact_university: 'COMSATS University Abbottabad',
+      fact_focus: 'Systems programming & cybersecurity',
+      fact_location: 'Pakistan · Open to remote',
+      contact_email: 'muhammadahmad.93152@gmail.com',
+      contact_github_url: 'https://github.com/CEOPROFILEOFFICIAL',
+      contact_github_label: 'github.com/CEOPROFILEOFFICIAL',
+      contact_location: 'Pakistan · Open to remote',
+      tools: 'Git\nGitHub\nVercel\nSupabase\nMaven\nSQLite\nGCC'
+    },
+    skills: [
+      { name: 'C / C++', level: 'Core strength', description: 'Systems programming, pointers, memory management and data structures — built from the ground up.' },
+      { name: 'Java', level: 'Project-proven', description: 'Object-oriented design and desktop apps, including the DSA Concept Simulator with Java Swing.' },
+      { name: 'Python', level: 'Working knowledge', description: 'Scripting, problem solving and automation for everyday tasks.' },
+      { name: 'JavaScript', level: 'Project-proven', description: 'Interactive web apps with clean, dependency-free code and localStorage.' },
+      { name: 'HTML & CSS', level: 'Project-proven', description: 'Responsive, mobile-first pages that look professional on every screen size.' },
+      { name: 'Data Structures & Algorithms', level: 'Core strength', description: 'Sorting, searching, trees, graphs and hashing — visualised step by step in my simulator.' }
+    ],
+    projects: [
+      {
+        title: 'Smart Exam Revision Planner',
+        language: 'JavaScript',
+        status: 'Live',
+        description: 'A free web app that tells students what to revise first. Add topics with marks weightage and difficulty, and it ranks them by priority — like a priority queue from Data Structures.',
+        tags: ['HTML', 'CSS', 'JavaScript', 'localStorage'],
+        github: 'https://github.com/CEOPROFILEOFFICIAL/smart_exam_revision_planner',
+        live: 'https://smart-exam-revision-planner.vercel.app'
+      },
+      {
+        title: 'DSA Concept Simulator',
+        language: 'Java',
+        status: 'GitHub',
+        description: 'An interactive Java desktop studio that brings Data Structures & Algorithms to life — step-by-step visualisations, algorithm races, graph explorers and a challenge arena.',
+        tags: ['Java', 'Swing', 'Maven', 'SQLite'],
+        github: 'https://github.com/CEOPROFILEOFFICIAL/DSA_CONCEPT_SIMULATOR'
+      },
+      {
+        title: 'Musk Presents',
+        language: 'Web',
+        status: 'Live',
+        description: 'A live business website with a working contact form, so customers can reach out easily and messages are stored safely.',
+        tags: ['Website', 'Vercel', 'Contact form'],
+        live: 'https://muskpresents.vercel.app'
+      },
+      {
+        title: 'My Portfolio',
+        language: 'JavaScript',
+        status: 'Live',
+        description: 'This portfolio website — a dark, modern one-pager with skills, projects, journey timeline, a contact form and a full admin panel. CGPA 3.89, COMSATS University Abbottabad.',
+        tags: ['HTML', 'CSS', 'JavaScript', 'Vercel', 'Supabase'],
+        github: 'https://github.com/CEOPROFILEOFFICIAL/My_portfolio',
+        live: '/'
+      },
+      {
+        title: 'C Language — Basics to Advanced',
+        language: 'C',
+        status: 'GitHub',
+        description: 'A beginner-friendly collection of 15 standalone C programs — from hello world and loops to pointers, structures, file handling and dynamic memory, each with clear comments.',
+        tags: ['C', 'GCC', 'Pointers', 'Memory'],
+        github: 'https://github.com/CEOPROFILEOFFICIAL/c_language'
+      },
+      {
+        title: 'School Management System',
+        language: 'OOP Project',
+        status: 'Private repository',
+        description: 'A school management system project applying object-oriented design to a real-world problem. The repository is private, so the code is not public.',
+        tags: ['Object-Oriented Design', 'Private'],
+        privateRepo: true
+      }
+    ]
+  };
 
+  /* ---------- Typing roles ---------- */
+  var roles = lines(FALLBACK.settings.hero_roles);
+  var rolesStarted = false;
   function startTyping() {
     if (rolesStarted) return;
     rolesStarted = true;
     var typedEl = document.getElementById('typed');
+    if (!typedEl) return;
     var ri = 0, ci = 0, deleting = false;
     (function tick() {
       var word = roles[ri] || '';
       if (!deleting) {
         ci++;
-        if (ci >= word.length) { ci = word.length; deleting = true; return void setTimeout(tick, 1700); }
+        if (ci >= word.length) {
+          ci = word.length; deleting = true;
+          typedEl.textContent = word.slice(0, ci);
+          return void setTimeout(tick, 1700);
+        }
       } else {
         ci--;
         if (ci <= 0) { ci = 0; deleting = false; ri = (ri + 1) % roles.length; }
@@ -35,62 +133,72 @@
     })();
   }
 
-  function lines(value) {
-    return String(value || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
-  }
-
+  /* ---------- Rendering ---------- */
   function renderSkills(skills) {
     var grid = document.getElementById('skills-grid');
-    if (!skills.length) {
-      grid.innerHTML = '<p class="content-error">No skills added yet.</p>';
-      return;
-    }
     grid.innerHTML = skills.map(function (s) {
-      var pct = Math.max(0, Math.min(100, s.percent || 0));
+      var pct = (typeof s.percent === 'number') ? Math.max(0, Math.min(100, s.percent)) : null;
+      var bar = pct === null ? '' :
+        '<div class="skill-bar"><span data-w="' + pct + '%"></span></div>';
+      var label = s.level || (pct === null ? '' : pct + '%');
       return '<div class="skill-card reveal visible">' +
         '<div class="skill-head"><span class="skill-name">' + esc(s.name) + '</span>' +
-        '<span class="skill-pct">' + pct + '%</span></div>' +
-        '<div class="skill-bar"><span data-w="' + pct + '%"></span></div>' +
+        '<span class="skill-pct">' + esc(label) + '</span></div>' + bar +
         '<p class="skill-desc">' + esc(s.description) + '</p></div>';
     }).join('');
     requestAnimationFrame(function () {
-      grid.querySelectorAll('.skill-bar span').forEach(function (bar) {
-        bar.style.width = bar.getAttribute('data-w');
+      grid.querySelectorAll('.skill-bar span').forEach(function (b) {
+        b.style.width = b.getAttribute('data-w');
       });
     });
   }
 
   function renderTools(tools) {
-    var row = document.getElementById('tools-row');
-    row.innerHTML = tools.map(function (t) {
+    document.getElementById('tools-row').innerHTML = tools.map(function (t) {
       return '<span class="tool-chip">' + esc(t) + '</span>';
     }).join('');
   }
 
+  function projectButtons(p) {
+    var out = '';
+    if (p.live) {
+      out += '<a class="project-btn project-btn-live" href="' + esc(p.live) + '"' +
+        (p.live === '/' ? '' : ' target="_blank" rel="noopener"') + '>Live site ↗</a>';
+    }
+    if (p.github) {
+      out += '<a class="project-btn" href="' + esc(p.github) + '" target="_blank" rel="noopener">GitHub ↗</a>';
+    }
+    if (!p.live && !p.github && p.link) {
+      out += '<a class="project-btn" href="' + esc(p.link) + '" target="_blank" rel="noopener">Open ↗</a>';
+    }
+    if (p.privateRepo) {
+      out += '<span class="project-btn project-btn-private" aria-label="Private repository">🔒 Private repository</span>';
+    }
+    return out ? '<div class="project-actions">' + out + '</div>' : '';
+  }
+
   function renderProjects(projects) {
     var grid = document.getElementById('projects-grid');
-    if (!projects.length) {
-      grid.innerHTML = '<p class="content-error">No projects added yet.</p>';
-      return;
-    }
     grid.innerHTML = projects.map(function (p) {
-      var tags = Array.isArray(p.tags) ? p.tags : [];
+      var tags = Array.isArray(p.tags) ? p.tags : lines(p.tags);
       var img = p.image_url
         ? '<img class="project-img" src="' + esc(p.image_url) + '" alt="' + esc(p.title) + '" loading="lazy">'
         : '';
-      var link = p.link
-        ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener" class="project-link" aria-label="Open ' + esc(p.title) + '">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a>'
+      var status = p.status
+        ? '<span class="project-status' + (p.status === 'Live' ? ' is-live' : '') + '">' +
+          (p.status === 'Live' ? '● ' : '') + esc(p.status) + '</span>'
         : '';
       return '<article class="project-card reveal visible">' + img +
-        '<div class="project-top"><span class="project-lang">' + esc(p.language || 'Web') + '</span>' + link + '</div>' +
+        '<div class="project-top"><span class="project-lang">' + esc(p.language || 'Web') + '</span>' + status + '</div>' +
         '<h3>' + esc(p.title) + '</h3><p>' + esc(p.description) + '</p>' +
         '<div class="project-tags">' + tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
+        projectButtons(p) +
         '</article>';
     }).join('');
   }
 
   function animateCounter(el, target) {
+    if (!el) return;
     var start = null;
     function step(ts) {
       if (!start) start = ts;
@@ -103,31 +211,32 @@
 
   function applyContent(data) {
     var s = data.settings || {};
-    setText('hero-badge', s.hero_badge, 'Welcome');
-    setText('hero-title', s.hero_title, 'Chaudhary Muhammad');
-    setText('hero-title-accent', s.hero_title_accent, 'Ahmad');
+    setText('hero-badge', s.hero_badge);
+    setText('hero-title', s.hero_title);
+    setText('hero-title-accent', s.hero_title_accent);
     setText('hero-bio', s.hero_bio);
     setText('about-p1', s.about_p1);
     setText('about-p2', s.about_p2);
-    setText('fact-degree', s.fact_degree, '—');
-    setText('fact-university', s.fact_university, '—');
-    setText('fact-focus', s.fact_focus, '—');
-    setText('fact-location', s.fact_location, '—');
+    setText('fact-degree', s.fact_degree);
+    setText('fact-university', s.fact_university);
+    setText('fact-focus', s.fact_focus);
+    setText('fact-location', s.fact_location);
     setText('contact-email', s.contact_email);
     setText('contact-github-label', s.contact_github_label);
     setText('contact-location', s.contact_location);
-    setText('footer-name', (s.hero_title || '') + ' ' + (s.hero_title_accent || ''));
-
-    var email = s.contact_email, gh = s.contact_github_url;
-    if (email) {
-      document.getElementById('social-email').href = 'mailto:' + email;
-      document.getElementById('info-email').href = 'mailto:' + email;
+    var fullName = ((s.hero_title || '') + ' ' + (s.hero_title_accent || '')).trim();
+    if (fullName) {
+      setText('footer-name', fullName);
+      document.title = fullName + ' — BCS Student, COMSATS Abbottabad (CGPA 3.89)';
     }
-    if (gh) {
-      document.getElementById('social-github').href = gh;
-      document.getElementById('info-github').href = gh;
+    if (s.contact_email) {
+      document.getElementById('social-email').href = 'mailto:' + s.contact_email;
+      document.getElementById('info-email').href = 'mailto:' + s.contact_email;
     }
-
+    if (s.contact_github_url) {
+      document.getElementById('social-github').href = s.contact_github_url;
+      document.getElementById('info-github').href = s.contact_github_url;
+    }
     var r = lines(s.hero_roles);
     if (r.length) roles = r;
 
@@ -138,36 +247,40 @@
     animateCounter(document.getElementById('count-skills'), (data.skills || []).length);
     animateCounter(document.getElementById('count-projects'), (data.projects || []).length);
     animateCounter(document.getElementById('count-tools'), lines(s.tools).length);
-
-    document.title = ((s.hero_title || '') + ' ' + (s.hero_title_accent || '')).trim() + ' — Software Engineering Student';
     startTyping();
   }
 
-  function contentFailed() {
-    ['skills-grid', 'projects-grid'].forEach(function (id) {
-      document.getElementById(id).innerHTML =
-        '<p class="content-error">Content is not available right now. Please check back soon.</p>';
+  /* Merge admin-panel (database) content over the built-in content.
+     Built-in projects/skills always stay, so the page can never
+     end up empty; extra items added in the admin panel appear too. */
+  function mergeContent(db) {
+    var settings = {};
+    Object.keys(FALLBACK.settings).forEach(function (k) { settings[k] = FALLBACK.settings[k]; });
+    Object.keys(db.settings || {}).forEach(function (k) {
+      if (db.settings[k]) settings[k] = db.settings[k];
     });
-    startTyping();
+    function mergeByTitle(base, extra, key) {
+      var seen = {};
+      base.forEach(function (item) { seen[String(item[key] || '').toLowerCase()] = true; });
+      var out = base.slice();
+      (extra || []).forEach(function (item) {
+        if (item && item[key] && !seen[String(item[key]).toLowerCase()]) out.push(item);
+      });
+      return out;
+    }
+    return {
+      settings: settings,
+      skills: mergeByTitle(FALLBACK.skills, db.skills, 'name'),
+      projects: mergeByTitle(FALLBACK.projects, db.projects, 'title')
+    };
   }
 
+  /* Show complete content immediately, then merge database content. */
+  applyContent(FALLBACK);
   fetch('/api/content')
     .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
-    .then(function (r) { if (r.ok) applyContent(r.d); else contentFailed(); })
-    .catch(contentFailed);
-
-  /* ---------- Preloader ---------- */
-  var preloader = document.getElementById('preloader');
-  var loaderText = document.getElementById('loader-text');
-  var bootCmd = './build-portfolio.sh --release';
-  var li = 0;
-  var bootTimer = setInterval(function () {
-    loaderText.textContent = bootCmd.slice(0, ++li);
-    if (li >= bootCmd.length) {
-      clearInterval(bootTimer);
-      setTimeout(function () { preloader.classList.add('done'); }, 450);
-    }
-  }, 55);
+    .then(function (r) { if (r.ok && r.d) applyContent(mergeContent(r.d)); })
+    .catch(function () { /* built-in content already on screen */ });
 
   /* ---------- Navbar ---------- */
   var navbar = document.getElementById('navbar');
@@ -192,27 +305,30 @@
   /* ---------- Active nav link ---------- */
   var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id]'));
   var links = Array.prototype.slice.call(document.querySelectorAll('.nav-link'));
-  var navObserver = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        links.forEach(function (l) {
-          l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id);
-        });
-      }
-    });
-  }, { rootMargin: '-40% 0px -55% 0px' });
-  sections.forEach(function (s) { navObserver.observe(s); });
+  if ('IntersectionObserver' in window) {
+    var navObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          links.forEach(function (l) {
+            l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id);
+          });
+        }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    sections.forEach(function (s) { navObserver.observe(s); });
 
-  /* ---------- Reveal on scroll ---------- */
-  var revealObserver = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-  document.querySelectorAll('.reveal').forEach(function (el) { revealObserver.observe(el); });
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(function (el) { revealObserver.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('visible'); });
+  }
 
   /* ---------- Contact form ---------- */
   var form = document.getElementById('contact-form');
@@ -230,7 +346,7 @@
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      status.textContent = 'That email address doesn\u2019t look right.';
+      status.textContent = 'That email address doesn’t look right.';
       status.classList.add('err');
       return;
     }
@@ -245,16 +361,20 @@
       .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
       .then(function (r) {
         if (r.ok) {
-          status.textContent = 'Message sent — I\u2019ll get back to you soon.';
+          status.textContent = 'Message sent — I’ll get back to you soon.';
           status.classList.add('ok');
           form.reset();
         } else {
-          status.textContent = (r.d && r.d.error) || 'Something went wrong. Please try again.';
+          status.innerHTML = 'The form could not send right now. Please email me directly at ' +
+            '<a href="mailto:' + esc(FALLBACK.settings.contact_email) + '">' +
+            esc(FALLBACK.settings.contact_email) + '</a> or reach me on GitHub.';
           status.classList.add('err');
         }
       })
       .catch(function () {
-        status.textContent = 'Couldn\u2019t reach the server. Please try again later.';
+        status.innerHTML = 'The form could not send right now. Please email me directly at ' +
+          '<a href="mailto:' + esc(FALLBACK.settings.contact_email) + '">' +
+          esc(FALLBACK.settings.contact_email) + '</a> or reach me on GitHub.';
         status.classList.add('err');
       })
       .finally(function () {

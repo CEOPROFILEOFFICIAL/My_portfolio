@@ -12,8 +12,24 @@
 
 </div>
 
-My personal portfolio website. Dark modern one-pager with animated hero, skills,
-projects, journey timeline, a working contact form, and a full **admin panel**.
+My personal portfolio website. I am a BCS student at **COMSATS University
+Abbottabad** with a **CGPA of 3.89**, focused on systems programming and
+cybersecurity. Dark modern one-pager with animated hero, CGPA highlights,
+skills, **all of my GitHub projects**, journey timeline, a contact form, and
+a full **admin panel**.
+
+## Projects shown on the site
+
+- **Smart Exam Revision Planner** — live web app that ranks exam topics by priority
+- **DSA Concept Simulator** — interactive Java app for learning algorithms visually
+- **Musk Presents** — live business website with a contact form
+- **My Portfolio** — this website
+- **C Language — Basics to Advanced** — 15 standalone C programs with clear comments
+- **School Management System** — object-oriented design project (private repository)
+
+The site always shows complete content: built-in content renders instantly,
+and anything added later through the admin panel (Supabase) is merged in.
+So the page never looks empty, even before the database is configured.
 
 ## Stack
 
@@ -68,9 +84,9 @@ the folder directly with the Vercel CLI / MCP server.
 ## Structure
 
 ```
-├── index.html          # the public site (content loaded from the database)
+├── index.html          # the public site (built-in content + optional database content)
 ├── styles.css          # dark modern theme
-├── script.js           # preloader, typing, reveals, dynamic rendering, form
+├── script.js           # built-in content, typing, reveals, rendering, form
 ├── admin.html          # admin panel UI
 ├── admin.js            # admin panel logic
 ├── api/
@@ -87,7 +103,7 @@ the folder directly with the Vercel CLI / MCP server.
 
 <div align="center">
 
-**Built by [Chaudhary Muhammad Ahmad](https://github.com/CEOPROFILEOFFICIAL)** · BCS student, COMSATS University Abbottabad
+**Built by [Chaudhary Muhammad Ahmad](https://github.com/CEOPROFILEOFFICIAL)** · BCS student, COMSATS University Abbottabad · CGPA 3.89
 
 ⭐ If you like this portfolio, consider giving it a star!
 
