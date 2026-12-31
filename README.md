@@ -49,6 +49,16 @@ the portfolio data, and a full **admin panel**.
 - **Spoken English Certificate, 2023** — University of Agriculture,
   Faisalabad (Professional Training & Skill Development Centre)
 
+## Skills
+
+Grouped honestly as coursework strengths and project-proven tools —
+no invented percentages:
+
+- **Programming Languages:** C / C++, Java, Python, JavaScript
+- **Core Computer Science (studied at COMSATS):** Data Structures & Algorithms (DSA),
+  Programming Fundamentals (PF), Software Engineering (SE), DBMS / SQL, ICT
+- **Web & Tools:** HTML & CSS, Git & GitHub, Vercel & Supabase
+
 The site always shows complete content: built-in content renders instantly,
 and anything added later through the admin panel (Supabase) is merged in.
 So the page never looks empty, even before the database is configured.

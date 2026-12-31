@@ -46,12 +46,18 @@
       tools: 'Git\nGitHub\nVercel\nSupabase\nMaven\nSQLite\nGCC'
     },
     skills: [
-      { name: 'C / C++', level: 'Core strength', description: 'Systems programming, pointers, memory management and data structures — built from the ground up.' },
-      { name: 'Java', level: 'Project-proven', description: 'Object-oriented design and desktop apps, including the DSA Concept Simulator with Java Swing.' },
-      { name: 'Python', level: 'Working knowledge', description: 'Scripting, problem solving and automation for everyday tasks.' },
-      { name: 'JavaScript', level: 'Project-proven', description: 'Interactive web apps with clean, dependency-free code and localStorage.' },
-      { name: 'HTML & CSS', level: 'Project-proven', description: 'Responsive, mobile-first pages that look professional on every screen size.' },
-      { name: 'Data Structures & Algorithms', level: 'Core strength', description: 'Sorting, searching, trees, graphs and hashing — visualised step by step in my simulator.' }
+      { name: 'C / C++', group: 'Programming Languages', level: 'Core strength', description: 'Systems programming, pointers, memory management and data structures — built from the ground up.' },
+      { name: 'Java', group: 'Programming Languages', level: 'Coursework + projects', description: 'Studied Java and object-oriented design; built the DSA Concept Simulator desktop app with Java Swing.' },
+      { name: 'Python', group: 'Programming Languages', level: 'Coursework', description: 'Studied Python for problem solving, scripting and automation of everyday tasks.' },
+      { name: 'JavaScript', group: 'Programming Languages', level: 'Project-proven', description: 'Interactive web apps with clean, dependency-free code and localStorage.' },
+      { name: 'Data Structures & Algorithms (DSA)', group: 'Core Computer Science', level: 'Core strength', description: 'Sorting, searching, trees, graphs and hashing — visualised step by step in my simulator.' },
+      { name: 'Programming Fundamentals (PF)', group: 'Core Computer Science', level: 'Coursework', description: 'Logic building, control flow, functions and breaking problems into clear steps — the foundation of my coding.' },
+      { name: 'Software Engineering (SE)', group: 'Core Computer Science', level: 'Coursework', description: 'Software development life cycle, requirements, design and testing — building software that is organised and maintainable.' },
+      { name: 'DBMS / SQL', group: 'Core Computer Science', level: 'Coursework', description: 'Database Management Systems: relational tables, SQL queries and designing clean, well-structured data.' },
+      { name: 'ICT', group: 'Core Computer Science', level: 'Coursework', description: 'Information & Communication Technology: computer systems, networks and the digital tools behind modern software.' },
+      { name: 'HTML & CSS', group: 'Web & Tools', level: 'Project-proven', description: 'Responsive, mobile-first pages that look professional on every screen size.' },
+      { name: 'Git & GitHub', group: 'Web & Tools', level: 'Project-proven', description: 'Version control and well-documented repositories, with clear READMEs for every project.' },
+      { name: 'Vercel & Supabase', group: 'Web & Tools', level: 'Project-proven', description: 'Deploying live websites on Vercel with Supabase-backed contact forms and stored messages.' }
     ],
     projects: [
       {
@@ -137,15 +143,29 @@
   /* ---------- Rendering ---------- */
   function renderSkills(skills) {
     var grid = document.getElementById('skills-grid');
-    grid.innerHTML = skills.map(function (s) {
-      var pct = (typeof s.percent === 'number') ? Math.max(0, Math.min(100, s.percent)) : null;
-      var bar = pct === null ? '' :
-        '<div class="skill-bar"><span data-w="' + pct + '%"></span></div>';
-      var label = s.level || (pct === null ? '' : pct + '%');
-      return '<div class="skill-card reveal visible">' +
-        '<div class="skill-head"><span class="skill-name">' + esc(s.name) + '</span>' +
-        '<span class="skill-pct">' + esc(label) + '</span></div>' + bar +
-        '<p class="skill-desc">' + esc(s.description) + '</p></div>';
+    /* Group skills (Programming Languages / Core Computer Science /
+       Web & Tools); skills added from the admin panel without a group
+       fall under "More skills". Order follows first appearance. */
+    var groups = [];
+    var byGroup = {};
+    skills.forEach(function (s) {
+      var g = s.group || 'More skills';
+      if (!byGroup[g]) { byGroup[g] = []; groups.push(g); }
+      byGroup[g].push(s);
+    });
+    grid.innerHTML = groups.map(function (g) {
+      var cards = byGroup[g].map(function (s) {
+        var pct = (typeof s.percent === 'number') ? Math.max(0, Math.min(100, s.percent)) : null;
+        var bar = pct === null ? '' :
+          '<div class="skill-bar"><span data-w="' + pct + '%"></span></div>';
+        var label = s.level || (pct === null ? '' : pct + '%');
+        return '<div class="skill-card reveal visible">' +
+          '<div class="skill-head"><span class="skill-name">' + esc(s.name) + '</span>' +
+          '<span class="skill-pct">' + esc(label) + '</span></div>' + bar +
+          '<p class="skill-desc">' + esc(s.description) + '</p></div>';
+      }).join('');
+      return '<div class="skill-group"><h3 class="skill-group-title">' + esc(g) + '</h3>' +
+        '<div class="skills-grid">' + cards + '</div></div>';
     }).join('');
     requestAnimationFrame(function () {
       grid.querySelectorAll('.skill-bar span').forEach(function (b) {
@@ -451,8 +471,17 @@
   /* ---------- Downloadable CV, generated from portfolio data ---------- */
   function buildCvHtml(data) {
     var s = data.settings || {};
-    var skills = (data.skills || []).map(function (sk) {
-      return '<li><strong>' + esc(sk.name) + '</strong> — ' + esc(sk.description || sk.level || '') + '</li>';
+    var skillGroups = [];
+    var skillsByGroup = {};
+    (data.skills || []).forEach(function (sk) {
+      var g = sk.group || 'More skills';
+      if (!skillsByGroup[g]) { skillsByGroup[g] = []; skillGroups.push(g); }
+      skillsByGroup[g].push(sk);
+    });
+    var skills = skillGroups.map(function (g) {
+      return '<h3>' + esc(g) + '</h3><ul>' + skillsByGroup[g].map(function (sk) {
+        return '<li><strong>' + esc(sk.name) + '</strong> — ' + esc(sk.description || sk.level || '') + '</li>';
+      }).join('') + '</ul>';
     }).join('');
     var projects = (data.projects || []).map(function (pr) {
       var links = [];
@@ -484,7 +513,7 @@
       '<li><strong>Intermediate (Pre-Engineering), 2025</strong> — BISE Faisalabad · <strong>989/1200, Grade A+</strong> · The New City Higher Secondary School (Boys), Chak Jhumra, Faisalabad</li>' +
       '<li><strong>Matric (Science Group), 2022</strong> — BISE Faisalabad · <strong>1027/1100, Grade A+</strong> · Workers Welfare High School (Boys), Sahianwala</li>' +
       '<li><strong>Spoken English Certificate, 2023</strong> — University of Agriculture, Faisalabad (Professional Training &amp; Skill Development Centre), Aug–Oct 2023</li></ul>' +
-      '<h2>Skills</h2><ul>' + skills + '</ul>' +
+      '<h2>Skills</h2>' + skills +
       '<p><strong>Tools:</strong> ' + esc(lines(s.tools).join(', ')) + '</p>' +
       '<h2>Projects</h2><ul>' + projects + '</ul>' +
       '<h2>Services</h2><p>Website development, software in C / C++, Java and Python, DSA &amp; problem solving, student and business tools, GitHub &amp; Vercel deployment.</p>' +
