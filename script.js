@@ -13,7 +13,19 @@
   function esc(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  // Only http(s) URLs from the database may become links/images.
+  // Anything else (javascript:, data:, vbscript:) is dropped.
+  function safeUrl(u) {
+    var v = String(u == null ? '' : u).trim();
+    if (v === '/') return v;
+    return /^https?:\/\/[^\s"'<>]+$/i.test(v) ? v : '';
+  }
+  function safeEmail(e) {
+    var v = String(e == null ? '' : e).trim();
+    return /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(v) ? v : '';
   }
   function setText(id, value, fallback) {
     var el = document.getElementById(id);
@@ -184,15 +196,16 @@
 
   function projectButtons(p) {
     var out = '';
-    if (p.live) {
-      out += '<a class="project-btn project-btn-live" href="' + esc(p.live) + '"' +
-        (p.live === '/' ? '' : ' target="_blank" rel="noopener"') + '>Live site ↗</a>';
+    var live = safeUrl(p.live), github = safeUrl(p.github), link = safeUrl(p.link);
+    if (live) {
+      out += '<a class="project-btn project-btn-live" href="' + esc(live) + '"' +
+        (live === '/' ? '' : ' target="_blank" rel="noopener noreferrer"') + '>Live site ↗</a>';
     }
-    if (p.github) {
-      out += '<a class="project-btn" href="' + esc(p.github) + '" target="_blank" rel="noopener">GitHub ↗</a>';
+    if (github) {
+      out += '<a class="project-btn" href="' + esc(github) + '" target="_blank" rel="noopener noreferrer">GitHub ↗</a>';
     }
-    if (!p.live && !p.github && p.link) {
-      out += '<a class="project-btn" href="' + esc(p.link) + '" target="_blank" rel="noopener">Open ↗</a>';
+    if (!live && !github && link) {
+      out += '<a class="project-btn" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Open ↗</a>';
     }
     if (p.privateRepo || /private/i.test(p.status || '')) {
       out += '<span class="project-btn project-btn-private" aria-label="Private repository">🔒 Private repository</span>';
@@ -204,8 +217,9 @@
     var grid = document.getElementById('projects-grid');
     grid.innerHTML = projects.map(function (p) {
       var tags = Array.isArray(p.tags) ? p.tags : lines(p.tags);
-      var img = p.image_url
-        ? '<img class="project-img" src="' + esc(p.image_url) + '" alt="' + esc(p.title) + '" loading="lazy">'
+      var imgUrl = safeUrl(p.image_url);
+      var img = imgUrl
+        ? '<img class="project-img" src="' + esc(imgUrl) + '" alt="' + esc(p.title) + '" loading="lazy" referrerpolicy="no-referrer">'
         : '';
       var status = p.status
         ? '<span class="project-status' + (p.status === 'Live' ? ' is-live' : '') + '">' +
@@ -275,19 +289,22 @@
       setText('footer-name', fullName);
       document.title = fullName + ' — BCS Student, COMSATS Abbottabad (Campus Honor Roll, SGPA 3.89)';
     }
-    if (s.contact_email) {
-      document.getElementById('social-email').href = 'mailto:' + s.contact_email;
-      document.getElementById('info-email').href = 'mailto:' + s.contact_email;
+    var email = safeEmail(s.contact_email);
+    if (email) {
+      document.getElementById('social-email').href = 'mailto:' + email;
+      document.getElementById('info-email').href = 'mailto:' + email;
     }
-    if (s.contact_github_url) {
-      document.getElementById('social-github').href = s.contact_github_url;
-      document.getElementById('info-github').href = s.contact_github_url;
+    var ghUrl = safeUrl(s.contact_github_url);
+    if (ghUrl) {
+      document.getElementById('social-github').href = ghUrl;
+      document.getElementById('info-github').href = ghUrl;
     }
-    if (s.contact_linkedin_url) {
+    var liUrl = safeUrl(s.contact_linkedin_url);
+    if (liUrl) {
       var li1 = document.getElementById('social-linkedin');
       var li2 = document.getElementById('info-linkedin');
-      if (li1) li1.href = s.contact_linkedin_url;
-      if (li2) li2.href = s.contact_linkedin_url;
+      if (li1) li1.href = liUrl;
+      if (li2) li2.href = liUrl;
     }
     var r = lines(s.hero_roles);
     if (r.length) roles = r;
@@ -510,8 +527,9 @@
     }).join('');
     var projects = (data.projects || []).map(function (pr) {
       var links = [];
-      if (pr.live) links.push('<a href="' + esc(pr.live === '/' ? 'https://cmaworld.vercel.app' : pr.live) + '">Live</a>');
-      if (pr.github) links.push('<a href="' + esc(pr.github) + '">GitHub</a>');
+      var cvLive = safeUrl(pr.live), cvGithub = safeUrl(pr.github);
+      if (cvLive) links.push('<a href="' + esc(cvLive === '/' ? 'https://cmaworld.vercel.app' : cvLive) + '">Live</a>');
+      if (cvGithub) links.push('<a href="' + esc(cvGithub) + '">GitHub</a>');
       if (pr.privateRepo) links.push('Private repository');
       return '<li><strong>' + esc(pr.title) + '</strong> (' + esc(pr.language || 'Web') + ') — ' +
         esc(pr.description) + (links.length ? ' [' + links.join(' · ') + ']' : '') + '</li>';

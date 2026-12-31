@@ -83,3 +83,27 @@ alter table pf_projects add column if not exists status text not null default ''
 -- Edge Function (supabase/functions/pf-admin): it verifies the admin
 -- password hash, issues signed session tokens and performs CRUD on the
 -- pf_* tables. No secret key or admin password is stored in Vercel.
+
+-- Security hardening (2026-12-31):
+--  * pf_rate_limits: DB-backed throttling for admin login/setup
+--    (per-IP) and the contact form (per-IP + per-email). Identifiers
+--    are stored only as SHA-256 hashes.
+--  * No anon/authenticated grants on any pf_* table (RLS on, no
+--    public policies = deny-all for direct API access; only the
+--    Edge Functions' service role can touch the data).
+--  * portfolio-images bucket: 4MB limit, image MIME types only.
+create table if not exists pf_rate_limits (
+  key text primary key,
+  window_start timestamptz not null default now(),
+  count int not null default 0,
+  locked_until timestamptz,
+  updated_at timestamptz not null default now()
+);
+alter table pf_rate_limits enable row level security;
+revoke all on pf_rate_limits from anon, authenticated;
+revoke all on pf_messages, pf_skills, pf_projects, pf_site_settings,
+  pf_admin_auth from anon, authenticated;
+update storage.buckets
+  set file_size_limit = 4194304,
+      allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif']
+  where id = 'portfolio-images';

@@ -2,7 +2,9 @@
 (function () {
   'use strict';
 
-  var token = sessionStorage.getItem('admin_token') || '';
+  // The session lives in an HttpOnly cookie set by the server.
+  // Page JavaScript never sees or stores the token.
+  var loggedIn = false;
 
   var loginView = document.getElementById('login-view');
   var dashView = document.getElementById('dash-view');
@@ -14,8 +16,9 @@
 
   async function api(path, opts) {
     opts = opts || {};
+    opts.credentials = 'same-origin';
     opts.headers = Object.assign(
-      { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      { 'Content-Type': 'application/json' },
       opts.headers || {}
     );
     var res = await fetch(path, opts);
@@ -31,12 +34,23 @@
   function esc(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function safeImgUrl(u) {
+    var v = String(u || '').trim();
+    return /^https:\/\/[^\s"'<>]+$/i.test(v) ? v : '';
   }
 
-  function logout() {
-    token = '';
-    sessionStorage.removeItem('admin_token');
+  async function logout() {
+    loggedIn = false;
+    try {
+      await fetch('/api/admin-login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ logout: true }),
+      });
+    } catch (e) { /* cookie expires on its own */ }
     show('login');
   }
 
@@ -64,8 +78,9 @@
   }
   async function checkSetup() {
     try {
-      var res = await fetch('/api/admin-status');
+      var res = await fetch('/api/admin-status', { credentials: 'same-origin' });
       var status = await res.json().catch(function () { return null; });
+      loggedIn = Boolean(status && status.authenticated);
       return applyStatus(status);
     } catch (e) { return false; }
   }
@@ -85,6 +100,7 @@
     try {
       var res = await fetch('/api/admin-login', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: pw }),
       });
@@ -93,8 +109,7 @@
         checkSetup();
         throw new Error(data.error || 'Login failed');
       }
-      token = data.token;
-      sessionStorage.setItem('admin_token', token);
+      loggedIn = true;
       document.getElementById('pw').value = '';
       show('dash');
       loadAll();
@@ -117,19 +132,19 @@
     var btn = document.getElementById('setup-btn');
     st.className = 'status'; st.textContent = '';
     if (!code) { st.textContent = 'Enter the setup code.'; st.classList.add('err'); return; }
-    if (pw.length < 8) { st.textContent = 'Password must be at least 8 characters.'; st.classList.add('err'); return; }
+    if (pw.length < 10) { st.textContent = 'Password must be at least 10 characters — use a strong, unique one.'; st.classList.add('err'); return; }
     if (pw !== pw2) { st.textContent = 'Passwords do not match.'; st.classList.add('err'); return; }
     btn.disabled = true; btn.textContent = 'Setting up…';
     try {
       var res = await fetch('/api/admin-login', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ setup: true, code: code, password: pw }),
       });
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok) throw new Error(data.error || 'Setup failed');
-      token = data.token;
-      sessionStorage.setItem('admin_token', token);
+      loggedIn = true;
       document.getElementById('setup-code').value = '';
       document.getElementById('setup-pw').value = '';
       document.getElementById('setup-pw2').value = '';
@@ -147,6 +162,11 @@
   /* ---------- Change password ---------- */
   document.getElementById('change-pw-btn').addEventListener('click', async function () {
     var st = document.getElementById('change-pw-status');
+    if (document.getElementById('new-pw').value.length < 10) {
+      st.className = 'status err';
+      st.textContent = 'New password must be at least 10 characters.';
+      return;
+    }
     st.className = 'status'; st.textContent = 'Saving…';
     try {
       var res = await api('/api/admin-content?resource=password', {
@@ -156,7 +176,6 @@
           newPassword: document.getElementById('new-pw').value,
         }),
       });
-      if (res.token) { token = res.token; sessionStorage.setItem('admin_token', token); }
       document.getElementById('cur-pw').value = '';
       document.getElementById('new-pw').value = '';
       st.textContent = 'Password changed.';
@@ -327,8 +346,8 @@
       '<div class="field"><label>Tags (comma separated)</label><input id="pe-tags" value="' + esc(tags) + '"></div>' +
       '<div class="field"><label>Order</label><input id="pe-order" type="number" value="' + esc(p.sort_order == null ? 0 : p.sort_order) + '"></div>' +
       '<div class="field"><label>Project image</label>' +
-      '<input id="pe-file" type="file" accept="image/*">' +
-      (p.image_url ? '<img class="img-preview" src="' + esc(p.image_url) + '" alt="">' : '') +
+      '<input id="pe-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif">' +
+      (safeImgUrl(p.image_url) ? '<img class="img-preview" src="' + esc(safeImgUrl(p.image_url)) + '" alt="">' : '') +
       '<input id="pe-image" type="hidden" value="' + esc(p.image_url) + '">' +
       '<p class="status" id="pe-upload-status"></p></div>' +
       '<button class="btn btn-primary" id="pe-save">Save</button> ' +
@@ -354,7 +373,7 @@
     document.getElementById('projects-list').innerHTML = list.map(function (p) {
       return '<div class="item"><div class="item-head"><strong>' + esc(p.title) + '</strong>' +
         '<span class="item-meta">' + esc(p.language || '') + '</span></div>' +
-        (p.image_url ? '<img class="img-preview" src="' + esc(p.image_url) + '" alt="">' : '') +
+        (safeImgUrl(p.image_url) ? '<img class="img-preview" src="' + esc(safeImgUrl(p.image_url)) + '" alt="">' : '') +
         '<div class="item-meta">' + esc((p.description || '').slice(0, 120)) + '</div>' +
         '<div class="item-actions"><button class="btn-sm" data-edit="' + p.id + '">Edit</button>' +
         '<button class="btn-sm btn-danger" data-del="' + p.id + '">Delete</button></div></div>';
@@ -457,6 +476,8 @@
     if (failed) checkSetup();
   }
 
-  checkSetup();
-  if (token) { show('dash'); loadAll(); } else { show('login'); }
+  show('login');
+  checkSetup().then(function () {
+    if (loggedIn) { show('dash'); loadAll(); }
+  });
 })();

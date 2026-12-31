@@ -106,6 +106,30 @@ service-role key never leaves Supabase.
   facts, tool chips, contact links; also change the admin password.
   Changes go live on the site.
 
+## Security
+
+- **Headers:** strict Content-Security-Policy (scripts only from this
+  site, no `unsafe-eval`), HSTS, `nosniff`, clickjacking protection
+  (`frame-ancestors 'none'` + `X-Frame-Options: DENY`), restrictive
+  Referrer/Permissions policies, `no-store` on admin + API routes.
+- **Admin auth:** salted PBKDF2 password hash (600k iterations for new
+  passwords), minimum 10-character passwords, global + per-IP
+  brute-force lockout, generic error messages, and sessions in an
+  `HttpOnly; Secure; SameSite=Strict` cookie that page JavaScript
+  cannot read. Logging in or changing the password rotates the
+  session secret, invalidating every older token.
+- **CSRF/CORS:** mutating API requests must come from the site's own
+  origin; Edge Functions only allow the portfolio's own origins.
+- **Contact form:** honeypot, validation + length limits, and
+  per-IP / per-email rate limiting.
+- **Database:** RLS enabled on every `pf_*` table with no public
+  policies and no anon/authenticated grants — direct API access is
+  denied; only the Edge Functions (service role, inside Supabase)
+  can read/write. The image bucket is public-read only, capped at
+  4MB and image MIME types, and uploads are signature-checked.
+- **Output safety:** all database/user content is HTML-escaped when
+  rendered, and only `https://` URLs may become links or images.
+
 ## Setup (for a fresh copy)
 
 1. In the Supabase dashboard go to **SQL Editor → New query**, paste

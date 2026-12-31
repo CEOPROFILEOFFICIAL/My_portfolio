@@ -85,7 +85,7 @@
         </div>
         <div class="field">
           <label for="setup-pw">Choose your admin password</label>
-          <input id="setup-pw" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+          <input id="setup-pw" type="password" autocomplete="new-password" placeholder="At least 10 characters" minlength="10" maxlength="128" />
         </div>
         <div class="field">
           <label for="setup-pw2">Confirm password</label>
@@ -164,7 +164,7 @@
           <div class="field"><label for="cur-pw">Current password</label>
             <input id="cur-pw" type="password" autocomplete="current-password" /></div>
           <div class="field"><label for="new-pw">New password</label>
-            <input id="new-pw" type="password" autocomplete="new-password" placeholder="At least 8 characters" /></div>
+            <input id="new-pw" type="password" autocomplete="new-password" placeholder="At least 10 characters" minlength="10" maxlength="128" /></div>
           <button class="btn btn-primary" id="change-pw-btn">Change Password</button>
           <p class="status" id="change-pw-status" role="status"></p>
         </div>
