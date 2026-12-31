@@ -12,6 +12,11 @@
 
 </div>
 
+## 🚀 Live demo
+
+**[chaudhary-muhammad-ahmad-portfolio.vercel.app](https://chaudhary-muhammad-ahmad-portfolio.vercel.app)**
+— open it to see the portfolio live, with CGPA 3.89 and all projects.
+
 My personal portfolio website. I am a BCS student at **COMSATS University
 Abbottabad** with a **CGPA of 3.89**, focused on systems programming and
 cybersecurity. Dark modern one-pager with animated hero, CGPA highlights,
