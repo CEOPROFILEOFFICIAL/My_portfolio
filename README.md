@@ -14,7 +14,7 @@
 
 ## 🚀 Live demo
 
-**[chaudhary-muhammad-ahmad-portfolio.vercel.app](https://chaudhary-muhammad-ahmad-portfolio.vercel.app)**
+**[cmaworld.vercel.app](https://cmaworld.vercel.app)**
 — open it to see the portfolio live, with CGPA 3.89 and all projects.
 
 My personal portfolio website. I am a BCS student at **COMSATS University
