@@ -145,31 +145,11 @@
     ]
   };
 
-  /* ---------- Typing roles ---------- */
-  var roles = lines(FALLBACK.settings.hero_roles);
-  var rolesStarted = false;
+  /* Static role line: full text immediately, no typewriter timers. */
   function startTyping() {
-    if (rolesStarted) return;
-    rolesStarted = true;
     var typedEl = document.getElementById('typed');
-    if (!typedEl) return;
-    var ri = 0, ci = 0, deleting = false;
-    (function tick() {
-      var word = roles[ri] || '';
-      if (!deleting) {
-        ci++;
-        if (ci >= word.length) {
-          ci = word.length; deleting = true;
-          typedEl.textContent = word.slice(0, ci);
-          return void setTimeout(tick, 1700);
-        }
-      } else {
-        ci--;
-        if (ci <= 0) { ci = 0; deleting = false; ri = (ri + 1) % roles.length; }
-      }
-      typedEl.textContent = word.slice(0, ci);
-      setTimeout(tick, deleting ? 34 : 62);
-    })();
+    var roles = lines(FALLBACK.settings.hero_roles);
+    if (typedEl && roles.length) typedEl.textContent = roles.slice(0, 3).join(' · ');
   }
 
   /* ---------- Rendering ---------- */
@@ -191,7 +171,7 @@
         var bar = pct === null ? '' :
           '<div class="skill-bar" role="progressbar" aria-label="' + esc(s.name) + ' proficiency" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span data-w="' + pct + '%"></span></div>';
         var label = pct === null ? esc(s.level || '') :
-          '<span data-count="' + pct + '">0</span>%';
+          pct + '%';
         return '<div class="skill-card reveal visible">' +
           '<div class="skill-head"><span class="skill-name">' + esc(s.name) +
           (s.level ? '<small class="skill-level">' + esc(s.level) + '</small>' : '') + '</span>' +
@@ -252,40 +232,46 @@
         projectButtons(p) +
         '</article>';
     }).join('');
+    applyProjectFilter();
   }
 
-  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function animateCounter(el, target) {
-    if (!el) return;
-    if (reducedMotion) { el.textContent = target + '+'; return; }
-    var start = null;
-    function step(ts) {
-      if (!start) start = ts;
-      var p = Math.min((ts - start) / 1200, 1);
-      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + '+';
-      if (p < 1) requestAnimationFrame(step);
-      else el.textContent = target + '+';
-    }
-    requestAnimationFrame(step);
-  }
-  function animateDataCounters() {
-    document.querySelectorAll('[data-count]').forEach(function (el) {
-      var target = parseFloat(el.getAttribute('data-count'));
-      var decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
-      if (!isFinite(target)) return;
-      if (reducedMotion) { el.textContent = target.toFixed(decimals); return; }
-      var start = null;
-      function step(ts) {
-        if (!start) start = ts;
-        var p = Math.min((ts - start) / 1400, 1);
-        var v = target * (1 - Math.pow(1 - p, 3));
-        el.textContent = v.toFixed(decimals);
-        if (p < 1) requestAnimationFrame(step);
-        else el.textContent = target.toFixed(decimals);
-      }
-      requestAnimationFrame(step);
+  var projectFilter = 'all';
+  function applyProjectFilter() {
+    var grid = document.getElementById('projects-grid');
+    var input = document.getElementById('project-search');
+    if (!grid) return;
+    var q = input ? input.value.trim().toLowerCase() : '';
+    var visible = 0;
+    grid.querySelectorAll('.project-card').forEach(function (card) {
+      var show = (!q || card.textContent.toLowerCase().indexOf(q) !== -1) &&
+        (projectFilter === 'all' ||
+         (projectFilter === 'live' && !!card.querySelector('.project-btn-live')) ||
+         (projectFilter === 'github' && /github\.com/.test(card.innerHTML)));
+      card.hidden = !show;
+      if (show) visible++;
     });
+    var empty = document.getElementById('projects-empty');
+    if (empty) empty.hidden = visible !== 0;
   }
+  (function initProjectTools() {
+    var input = document.getElementById('project-search');
+    if (input) input.addEventListener('input', applyProjectFilter);
+    document.querySelectorAll('.filter-pill').forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        projectFilter = pill.getAttribute('data-filter') || 'all';
+        document.querySelectorAll('.filter-pill').forEach(function (p) {
+          var on = p === pill;
+          p.classList.toggle('active', on);
+          p.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        applyProjectFilter();
+      });
+    });
+  })();
+
+  function setCounter(el, target) { if (el) el.textContent = target + '+'; }
+  function animateCounter(el, target) { setCounter(el, target); }
+  function animateDataCounters() { /* hero stats are static final values in HTML */ }
 
   var currentData = FALLBACK;
   function applyContent(data) {
@@ -439,25 +425,8 @@
     }, { rootMargin: '-40% 0px -55% 0px' });
     sections.forEach(function (s) { navObserver.observe(s); });
 
-    var revealObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('.reveal').forEach(function (el) { revealObserver.observe(el); });
-  } else {
-    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('visible'); });
   }
-
-  /* Fail-safe: content must never stay hidden if reveal triggers fail. */
-  setTimeout(function () {
-    document.querySelectorAll('.reveal:not(.visible)').forEach(function (el) {
-      el.classList.add('visible');
-    });
-  }, 1500);
+  /* Content is visible by default in CSS: no reveal observer or timers. */
 
   /* ---------- Contact form ---------- */
   var form = document.getElementById('contact-form');
