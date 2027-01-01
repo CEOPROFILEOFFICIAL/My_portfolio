@@ -1,0 +1,168 @@
+/* ============ Ink-blot light/dark theme ============
+   Enhancement layer only: content is visible with or without this file.
+   Dark = existing brand (bg deepened to #0A0A0A per spec).
+   Light = beige paper #F5F3EF, text #1A1A1A. */
+
+:root {
+  --ink-duration: 1000ms;
+  --ink-blur: 8px;
+  --ink-x: 50vw;
+  --ink-y: 50vh;
+  --ink-r: 150vmax;
+}
+@property --ink-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root[data-theme="dark"] { color-scheme: dark; --bg: #0a0a0a; --text: #ffffff; }
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f3ef;
+  --bg-soft: #ede9e0;
+  --surface: #fffefa;
+  --border: #ddd5c6;
+  --text: #1a1a1a;
+  --muted: #57534a;
+  --accent: #047857;
+  --accent-2: #0e7490;
+  --danger: #b91c1c;
+}
+
+/* Paper texture (static, no animation) */
+:root[data-theme="light"] body {
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(90, 80, 60, .055) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+:root[data-theme="light"] ::selection { background: rgba(4, 120, 87, .25); }
+
+/* Light-theme overrides for hardcoded dark surfaces */
+:root[data-theme="light"] #navbar,
+:root[data-theme="light"] #navbar.scrolled {
+  background: rgba(245, 243, 239, .97);
+  box-shadow: 0 14px 38px rgba(80, 68, 45, .16);
+}
+:root[data-theme="light"] .nav-link:hover { background: rgba(26, 26, 26, .06); }
+:root[data-theme="light"] .nav-links { background: rgba(245, 243, 239, .98); }
+:root[data-theme="light"] .grid-overlay {
+  background-image: linear-gradient(rgba(26,26,26,.05) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(26,26,26,.05) 1px, transparent 1px);
+}
+:root[data-theme="light"] .orb-1 { background: rgba(16, 185, 129, .20); }
+:root[data-theme="light"] .orb-2 { background: rgba(34, 211, 238, .16); }
+:root[data-theme="light"] .hero-badge,
+:root[data-theme="light"] .btn-ghost,
+:root[data-theme="light"] .hero-stat,
+:root[data-theme="light"] .tool-chip,
+:root[data-theme="light"] .repo-card,
+:root[data-theme="light"] .process-strip { background: rgba(255, 255, 255, .62); }
+:root[data-theme="light"] .skill-bar { background: rgba(26, 26, 26, .09); }
+:root[data-theme="light"] .project-tags span { background: rgba(26, 26, 26, .055); }
+:root[data-theme="light"] .project-card:hover { box-shadow: 0 18px 44px rgba(80, 68, 45, .18); }
+:root[data-theme="light"] .form-row input,
+:root[data-theme="light"] .form-row textarea { background: #ffffff; }
+:root[data-theme="light"] .timeline-dot { background: var(--bg); }
+:root[data-theme="light"] .focus-chip { background: rgba(4, 120, 87, .08); }
+:root[data-theme="light"] .exp-tags span { background: rgba(4, 120, 87, .07); }
+/* Signature + photo cards stay deep-gradient in both themes (brand),
+   their light text remains readable on the paper background. */
+:root[data-theme="light"] .sig-face,
+:root[data-theme="light"] .photo-frame { box-shadow: 0 24px 54px rgba(80, 68, 45, .28); }
+
+/* ---------- Toggle button (in pill nav, before hamburger) ---------- */
+.theme-toggle {
+  flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  transition: transform .2s, border-color .2s;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.theme-toggle:hover { border-color: var(--accent); transform: translateY(-1px); }
+.theme-toggle svg { width: 19px; height: 19px; display: block; }
+.theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+/* ---------- Ink control panel (above floating WhatsApp) ---------- */
+.ink-controls { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: calc(max(20px, env(safe-area-inset-bottom)) + 70px); z-index: 900; }
+.ink-panel-btn {
+  width: 44px; height: 44px; border-radius: 50%; margin-left: auto;
+  display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  box-shadow: 0 10px 26px rgba(0,0,0,.22);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.ink-panel-btn:hover, .ink-panel-btn[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+.ink-panel-btn svg { width: 20px; height: 20px; display: block; }
+.ink-panel {
+  position: absolute; right: 0; bottom: 54px; width: 224px;
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px;
+  box-shadow: 0 18px 44px rgba(0,0,0,.28);
+  visibility: hidden; opacity: 0; pointer-events: none; transform: translateY(6px);
+  transition: opacity .18s ease, transform .18s ease, visibility .18s;
+}
+.ink-panel.open { visibility: visible; opacity: 1; pointer-events: auto; transform: none; }
+.ink-panel h2 { font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+.ink-row { display: grid; gap: 6px; margin-bottom: 14px; }
+.ink-row:last-child { margin-bottom: 2px; }
+.ink-row label { display: flex; justify-content: space-between; font-size: .88rem; font-weight: 600; }
+.ink-row label output { font-family: var(--mono); color: var(--accent); font-size: .82rem; }
+.ink-row input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 28px; cursor: pointer; }
+@media (max-width: 640px) {
+  .ink-controls { right: 14px; bottom: calc(14px + 60px); }
+  .ink-panel-btn { width: 42px; height: 42px; }
+  .theme-toggle { width: 38px; height: 38px; }
+  .hire-me-btn { padding: 9px 14px; }
+}
+
+/* ---------- Ink-blot view transition ----------
+   New theme expands as ink from the click point (to dark);
+   old theme retracts into the click point (to light).
+   Soft edge: radial mask feathered by --ink-blur. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.ink-expand::view-transition-new(root) {
+  animation: ink-expand var(--ink-duration) cubic-bezier(.22, .61, .21, 1) both;
+  -webkit-mask-image: radial-gradient(circle at var(--ink-x) var(--ink-y), #000 max(0px, calc(var(--ink-r) - var(--ink-blur))), transparent var(--ink-r));
+  mask-image: radial-gradient(circle at var(--ink-x) var(--ink-y), #000 max(0px, calc(var(--ink-r) - var(--ink-blur))), transparent var(--ink-r));
+}
+html.ink-retract::view-transition-old(root) {
+  z-index: 1;
+  animation: ink-retract var(--ink-duration) cubic-bezier(.22, .61, .21, 1) both;
+  -webkit-mask-image: radial-gradient(circle at var(--ink-x) var(--ink-y), #000 max(0px, calc(var(--ink-r) - var(--ink-blur))), transparent var(--ink-r));
+  mask-image: radial-gradient(circle at var(--ink-x) var(--ink-y), #000 max(0px, calc(var(--ink-r) - var(--ink-blur))), transparent var(--ink-r));
+}
+@keyframes ink-expand {
+  from { --ink-r: 0px; clip-path: circle(0px at var(--ink-x) var(--ink-y)); }
+  to { --ink-r: var(--ink-max, 150vmax); clip-path: circle(var(--ink-max, 150vmax) at var(--ink-x) var(--ink-y)); }
+}
+@keyframes ink-retract {
+  from { --ink-r: var(--ink-max, 150vmax); clip-path: circle(var(--ink-max, 150vmax) at var(--ink-x) var(--ink-y)); }
+  to { --ink-r: 0px; clip-path: circle(0px at var(--ink-x) var(--ink-y)); }
+}
+
+/* Fallback ink blob (no View Transitions support) */
+.ink-blob {
+  position: fixed; z-index: 1500; pointer-events: none;
+  border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
+  transform: translate(-50%, -50%) scale(0);
+}
+.ink-blob.go { transition: transform var(--ink-duration) cubic-bezier(.22, .61, .21, 1), border-radius var(--ink-duration) ease, opacity .35s ease; }
+.ink-blob.cover { transform: translate(-50%, -50%) scale(1); border-radius: 46% 54% 48% 52% / 55% 45% 56% 44%; }
+.ink-blob.fade { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle, .ink-panel, .ink-blob.go { transition: none; }
+  .theme-toggle:hover { transform: none; }
+}
+/* Gradient surfaces use darker accents in light theme: white text for contrast */
+:root[data-theme="light"] .btn-primary,
+:root[data-theme="light"] .hire-me-btn,
+:root[data-theme="light"] .filter-pill.active,
+:root[data-theme="light"] .project-btn-live,
+:root[data-theme="light"] a.project-btn-live:hover,
+:root[data-theme="light"] .info-icon,
+:root[data-theme="light"] .monogram,
+:root[data-theme="light"] .nav-cta { color: #ffffff !important; }
