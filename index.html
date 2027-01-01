@@ -15,12 +15,10 @@
   <meta property="og:image:alt" content="Chaudhary Muhammad Ahmad" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://cmaworld.vercel.app/profile.jpg" />
-  <link rel="stylesheet" href="styles.css?v=20270101m" />
-  <link rel="stylesheet" href="micro.css?v=20270101m" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <noscript><style>.skeleton-card{display:none}.reveal{opacity:1!important;transform:none!important}</style></noscript>
+  <!-- System font stack only: no webfont downloads, so first paint never waits on a font CDN. -->
+  <link rel="stylesheet" href="styles.css?v=20270101p" />
+  <link rel="stylesheet" href="micro.css?v=20270101p" />
+  <noscript><style>.skeleton-card{display:none}</style></noscript>
 </head>
 <body>
   <header id="navbar">
@@ -86,7 +84,7 @@
                aria-label="Signature card for Chaudhary Muhammad Ahmad. Activate to flip the card.">
             <div class="sig-inner">
               <div class="sig-face sig-front">
-                <div class="sig-top"><span class="sig-logo">CMA<span class="logo-dot">.</span></span><img class="sig-avatar" src="profile.jpg" alt="Chaudhary Muhammad Ahmad" loading="lazy" data-fallback="profile.svg" /><span class="sig-chip" aria-hidden="true"></span></div>
+                <div class="sig-top"><span class="sig-logo">CMA<span class="logo-dot">.</span></span><img class="sig-avatar" src="profile.jpg" alt="Chaudhary Muhammad Ahmad" width="58" height="58" loading="lazy" decoding="async" data-fallback="profile.svg" /><span class="sig-chip" aria-hidden="true"></span></div>
                 <p class="sig-name">Chaudhary Muhammad Ahmad</p>
                 <p class="sig-role">BCS Student · COMSATS University Abbottabad</p>
                 <div class="sig-rows">
@@ -122,7 +120,7 @@
           <div class="about-card reveal">
             <figure class="photo-frame">
               <span class="photo-monogram" aria-hidden="true">CMA</span>
-              <img class="photo-img" src="profile.jpg" alt="Chaudhary Muhammad Ahmad" loading="lazy" data-fallback="profile.svg" />
+              <img class="photo-img" src="profile.jpg" alt="Chaudhary Muhammad Ahmad" width="900" height="1203" loading="lazy" decoding="async" data-fallback="profile.svg" />
               <figcaption>Chaudhary Muhammad Ahmad<span>BCS · COMSATS Abbottabad</span></figcaption>
             </figure>
             <div class="about-facts">
@@ -399,7 +397,7 @@
   </footer>
 
   <a class="floating-whatsapp" href="https://wa.me/923271309696" target="_blank" rel="noopener" aria-label="Chat on WhatsApp (+92 327 1309696)"><svg class="whatsapp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0-7.5 13.4L3.4 20.6l4.1-1.1A8.8 8.8 0 1 0 12 3.2z"/><path fill="currentColor" stroke="none" d="M8.9 7.4c.1-.5.6-.9 1.1-.8l1.2 2.5-1.2 1.3a6.9 6.9 0 0 0 2.9 2.9l1.3-1.2 2.5 1.2c.1.5-.3 1-.8 1.1-3.9.6-7.6-3.1-7-7z"/></svg><span class="floating-whatsapp-dot" aria-hidden="true"></span></a>
-  <script src="script.js?v=20270101m"></script>
-  <script src="micro.js?v=20270101m"></script>
+  <script defer src="script.js?v=20270101p"></script>
+  <script defer src="micro.js?v=20270101p"></script>
 </body>
 </html>

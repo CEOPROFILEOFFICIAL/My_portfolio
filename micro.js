@@ -6,6 +6,9 @@
   'use strict';
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  /* Lite mode on phones/touch/small screens: decoration that costs
+     main-thread or GPU time is skipped entirely. Function stays. */
+  var lite = !finePointer || window.innerWidth <= 820;
   function motionOK() { return !reduced && !document.documentElement.classList.contains('motion-off'); }
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -139,7 +142,7 @@
 
   /* ---------- 4 Tap pill glide (nav indicator) ---------- */
   var navLinks = $('#nav-links');
-  if (navLinks) {
+  if (navLinks && !lite) {
     var glide = document.createElement('span');
     glide.className = 'nav-glide';
     glide.setAttribute('aria-hidden', 'true');
@@ -167,18 +170,7 @@
 
   /* ---------- 13 Staggered cascade ---------- */
   $$('.services-grid, .edu-grid, .repo-grid, .process-steps, .contact-info').forEach(function (grid) {
-    grid.classList.add('cascade');
-    Array.prototype.forEach.call(grid.children, function (child, i) {
-      child.style.setProperty('--i', i);
-    });
-    if ('IntersectionObserver' in window && motionOK()) {
-      new IntersectionObserver(function (entries, obs) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting) { grid.classList.add('in'); obs.disconnect(); }
-        });
-      }, { threshold: 0, rootMargin: '0px 0px 12% 0px' }).observe(grid);
-      setTimeout(function () { grid.classList.add('in'); }, 5000);
-    } else { grid.classList.add('in'); }
+    grid.classList.add('cascade', 'in');
   });
 
   /* ---------- 8 Search expand + 15 directional filter slide ---------- */
@@ -202,7 +194,7 @@
       if (show) {
         visible++;
         card.classList.remove('slide-from-right', 'slide-from-left');
-        if (motionOK() && direction) { void card.offsetWidth; card.classList.add(direction); }
+        if (!lite && motionOK() && direction) { void card.offsetWidth; card.classList.add(direction); }
       }
     });
     var repoGrid = $('.repo-grid');
@@ -242,9 +234,13 @@
       if (open) searchInput.focus();
       else { searchInput.value = ''; currentQuery = ''; applyFilter(null); }
     });
+    var searchTimer = null;
     searchInput.addEventListener('input', function () {
-      currentQuery = searchInput.value.trim().toLowerCase();
-      applyFilter(null);
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        currentQuery = searchInput.value.trim().toLowerCase();
+        applyFilter(null);
+      }, 130);
     });
     searchInput.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { searchBox.classList.remove('open'); searchBtn.focus(); }
@@ -261,11 +257,8 @@
         applyFilter(dir);
       });
     });
-    /* Re-apply after database content re-renders the grid (5 skeleton handoff) */
+    /* Re-apply after database content re-renders the grid. */
     new MutationObserver(function () {
-      projectsGrid.classList.remove('handoff-in');
-      void projectsGrid.offsetWidth;
-      projectsGrid.classList.add('handoff-in');
       if (currentQuery || currentFilter !== 'all') applyFilter(null);
     }).observe(projectsGrid, { childList: true });
   }
@@ -300,16 +293,24 @@
     document.body.appendChild(modal);
     var w = Math.min(640, window.innerWidth * 0.92);
     var h = Math.min(window.innerHeight * 0.84, Math.max(r.height, 380));
-    modal.style.left = r.left + 'px'; modal.style.top = r.top + 'px';
-    modal.style.width = r.width + 'px'; modal.style.height = r.height + 'px';
-    modal.style.opacity = '0.6';
-    requestAnimationFrame(function () {
-      backdrop.classList.add('on');
+    if (lite || !motionOK()) {
       modal.style.left = ((window.innerWidth - w) / 2) + 'px';
       modal.style.top = ((window.innerHeight - h) / 2) + 'px';
       modal.style.width = w + 'px'; modal.style.height = h + 'px';
       modal.style.opacity = '1';
-    });
+      backdrop.classList.add('on');
+    } else {
+      modal.style.left = r.left + 'px'; modal.style.top = r.top + 'px';
+      modal.style.width = r.width + 'px'; modal.style.height = r.height + 'px';
+      modal.style.opacity = '0.6';
+      requestAnimationFrame(function () {
+        backdrop.classList.add('on');
+        modal.style.left = ((window.innerWidth - w) / 2) + 'px';
+        modal.style.top = ((window.innerHeight - h) / 2) + 'px';
+        modal.style.width = w + 'px'; modal.style.height = h + 'px';
+        modal.style.opacity = '1';
+      });
+    }
     function shut() {
       document.removeEventListener('keydown', onKey);
       var back = card.getBoundingClientRect();
@@ -317,7 +318,7 @@
       modal.style.width = back.width + 'px'; modal.style.height = back.height + 'px';
       modal.style.opacity = '0';
       backdrop.classList.remove('on');
-      setTimeout(function () { modal.remove(); backdrop.remove(); }, motionOK() ? 430 : 0);
+      setTimeout(function () { modal.remove(); backdrop.remove(); }, (!lite && motionOK()) ? 430 : 0);
       if (lastOpener) lastOpener.focus && lastOpener.focus();
     }
     function onKey(e) { if (e.key === 'Escape') shut(); }
@@ -350,14 +351,18 @@
         e.preventDefault(); openProject(e.target);
       }
     });
-    new MutationObserver(function () {
+    function labelCards() {
       $$('.project-card', projectsGrid).forEach(function (card) {
+        if (card.dataset.labelled) return;
+        card.dataset.labelled = '1';
         card.setAttribute('tabindex', '0');
         card.setAttribute('role', 'button');
         var t = card.querySelector('h3');
         card.setAttribute('aria-label', 'Open details: ' + (t ? t.textContent : 'project'));
       });
-    }).observe(projectsGrid, { childList: true });
+    }
+    labelCards();
+    new MutationObserver(labelCards).observe(projectsGrid, { childList: true });
   }
 
   /* ---------- 6 Button to progress (contact submit) ---------- */
@@ -459,7 +464,7 @@
     body.parentNode.insertBefore(wrap, body);
     wrap.appendChild(body);
     item.querySelector('summary').addEventListener('click', function (e) {
-      if (!motionOK()) return;
+      if (lite || !motionOK()) return; /* native <details> on phones */
       e.preventDefault();
       if (item.open) {
         wrap.style.height = wrap.scrollHeight + 'px';
@@ -484,71 +489,10 @@
     });
   });
 
-  /* ---------- 19 Parallax header + 9 velocity tilt + 12 rubber band ---------- */
-  var heroBg = $('.hero-bg'), photo = $('.photo-img'), sigWrap = $('.sig-wrap');
-  var scrollRaf = null;
-  window.addEventListener('scroll', function () {
-    if (!motionOK() || scrollRaf) return;
-    scrollRaf = requestAnimationFrame(function () {
-      scrollRaf = null;
-      var y = window.scrollY;
-      if (heroBg && y < window.innerHeight) {
-        heroBg.style.transform = 'translateY(' + y * 0.32 + 'px) scale(' + (1 + y / 6000) + ')';
-        heroBg.style.opacity = String(Math.max(0.35, 1 - y / 1400));
-      }
-      if (photo) {
-        var r = photo.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < window.innerHeight) {
-          photo.style.transform = 'translateY(' + (r.top - window.innerHeight / 2) * -0.045 + 'px) scale(1.08)';
-        }
-      }
-    });
-  }, { passive: true });
-
-  var sigCard = $('#sig-card');
-  if (sigCard && sigWrap) {
-    var lastX = null, lastT = 0;
-    sigCard.addEventListener('pointermove', function (e) {
-      if (!motionOK() || e.buttons === 0) return;
-      var now = performance.now();
-      if (lastX !== null && now > lastT) {
-        var v = (e.clientX - lastX) / (now - lastT); /* px per ms */
-        var tilt = Math.max(-7, Math.min(7, v * 5));
-        sigWrap.style.transform = 'rotate(' + tilt + 'deg)';
-      }
-      lastX = e.clientX; lastT = now;
-    });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
-      sigCard.addEventListener(ev, function () {
-        lastX = null;
-        sigWrap.style.transition = 'transform .5s cubic-bezier(.34,1.8,.4,1)';
-        sigWrap.style.transform = '';
-        setTimeout(function () { sigWrap.style.transition = ''; }, 520);
-      });
-    });
-  }
-
-  $$('.tools-row, .focus-strip').forEach(function (strip) {
-    var startX = null;
-    strip.addEventListener('pointerdown', function (e) { startX = e.clientX; });
-    strip.addEventListener('pointermove', function (e) {
-      if (startX === null || !motionOK()) return;
-      var dx = e.clientX - startX;
-      var atEdge = strip.scrollLeft <= 0 && dx > 0 ||
-        strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1 && dx < 0;
-      if (atEdge) {
-        strip.classList.remove('rubber');
-        strip.style.transform = 'translateX(' + Math.sign(dx) * Math.min(26, Math.abs(dx) * 0.32) + 'px)';
-      }
-    });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
-      strip.addEventListener(ev, function () {
-        startX = null;
-        strip.classList.add('rubber');
-        strip.style.transform = '';
-      });
-    });
-  });
+  /* 19 Parallax / 9 velocity tilt / 12 rubber-band removed:
+     scroll- and pointer-linked transforms with layout reads were
+     repainting large areas on every frame on phones. The signature
+     card still flips and drag-tilts (throttled, in script.js). */
 
   /* ---------- 14 Spring detent scrubber (journey timeline) ---------- */
   var timeline = $('.timeline');
@@ -569,12 +513,13 @@
       out.textContent = h ? h.textContent.split('—')[0].trim() : '';
       if (i !== lastIdx) {
         lastIdx = i;
-        item.classList.remove('detent-hit');
-        void item.offsetWidth;
-        item.classList.add('detent-hit');
-        if (navigator.vibrate && motionOK()) navigator.vibrate(8);
+        if (!lite && motionOK()) {
+          item.classList.remove('detent-hit');
+          void item.offsetWidth;
+          item.classList.add('detent-hit');
+        }
       }
-      if (scroll) item.scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto', block: 'center' });
+      if (scroll) item.scrollIntoView({ behavior: (!lite && motionOK()) ? 'smooth' : 'auto', block: 'center' });
     }
     range.addEventListener('input', function () { showIdx(parseInt(range.value, 10), false); });
     range.addEventListener('change', function () { showIdx(parseInt(range.value, 10), true); });

@@ -153,22 +153,29 @@
     rolesStarted = true;
     var typedEl = document.getElementById('typed');
     if (!typedEl) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      typedEl.textContent = roles[0] || '';
+      return;
+    }
     var ri = 0, ci = 0, deleting = false;
     (function tick() {
+      if (document.hidden || window.scrollY > window.innerHeight * 1.2) {
+        return void setTimeout(tick, 900);
+      }
       var word = roles[ri] || '';
       if (!deleting) {
         ci++;
         if (ci >= word.length) {
           ci = word.length; deleting = true;
           typedEl.textContent = word.slice(0, ci);
-          return void setTimeout(tick, 1700);
+          return void setTimeout(tick, 2200);
         }
       } else {
         ci--;
         if (ci <= 0) { ci = 0; deleting = false; ri = (ri + 1) % roles.length; }
       }
       typedEl.textContent = word.slice(0, ci);
-      setTimeout(tick, deleting ? 34 : 62);
+      setTimeout(tick, deleting ? 45 : 85);
     })();
   }
 
@@ -191,7 +198,7 @@
         var bar = pct === null ? '' :
           '<div class="skill-bar" role="progressbar" aria-label="' + esc(s.name) + ' proficiency" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span data-w="' + pct + '%"></span></div>';
         var label = pct === null ? esc(s.level || '') :
-          '<span data-count="' + pct + '">0</span>%';
+          '<span>' + pct + '</span>%';
         return '<div class="skill-card reveal visible">' +
           '<div class="skill-head"><span class="skill-name">' + esc(s.name) +
           (s.level ? '<small class="skill-level">' + esc(s.level) + '</small>' : '') + '</span>' +
@@ -201,10 +208,8 @@
       return '<div class="skill-group"><h3 class="skill-group-title">' + esc(g) + '</h3>' +
         '<div class="skills-grid">' + cards + '</div></div>';
     }).join('');
-    requestAnimationFrame(function () {
-      grid.querySelectorAll('.skill-bar span').forEach(function (b) {
-        b.style.width = b.getAttribute('data-w');
-      });
+    grid.querySelectorAll('.skill-bar span').forEach(function (b) {
+      b.style.width = b.getAttribute('data-w');
     });
   }
 
@@ -255,35 +260,18 @@
   }
 
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Counters show final values immediately. Dozens of simultaneous
+     requestAnimationFrame text updates (and running them twice: once
+     for built-in content, once after the DB merge) kept the main
+     thread busy on phones for no real benefit. */
   function animateCounter(el, target) {
-    if (!el) return;
-    if (reducedMotion) { el.textContent = target + '+'; return; }
-    var start = null;
-    function step(ts) {
-      if (!start) start = ts;
-      var p = Math.min((ts - start) / 1200, 1);
-      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + '+';
-      if (p < 1) requestAnimationFrame(step);
-      else el.textContent = target + '+';
-    }
-    requestAnimationFrame(step);
+    if (el) el.textContent = target + '+';
   }
   function animateDataCounters() {
     document.querySelectorAll('[data-count]').forEach(function (el) {
       var target = parseFloat(el.getAttribute('data-count'));
       var decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
-      if (!isFinite(target)) return;
-      if (reducedMotion) { el.textContent = target.toFixed(decimals); return; }
-      var start = null;
-      function step(ts) {
-        if (!start) start = ts;
-        var p = Math.min((ts - start) / 1400, 1);
-        var v = target * (1 - Math.pow(1 - p, 3));
-        el.textContent = v.toFixed(decimals);
-        if (p < 1) requestAnimationFrame(step);
-        else el.textContent = target.toFixed(decimals);
-      }
-      requestAnimationFrame(step);
+      if (isFinite(target)) el.textContent = target.toFixed(decimals);
     });
   }
 
@@ -397,19 +385,63 @@
     };
   }
 
-  /* Show complete content immediately, then merge database content. */
+  /* Show complete content immediately, then merge database content
+     in idle time with a hard timeout. If the merged content is the
+     same as what is already on screen, skip the re-render entirely
+     (rebuilding every grid twice caused visible jank and flicker). */
   applyContent(FALLBACK);
-  fetch('/api/content')
-    .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
-    .then(function (r) { if (r.ok && r.d) applyContent(mergeContent(r.d)); })
-    .catch(function () { /* built-in content already on screen */ });
+  function loadDbContent() {
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 3000) : null;
+    fetch('/api/content', ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
+      .then(function (r) {
+        if (timer) clearTimeout(timer);
+        if (!r.ok || !r.d) return;
+        var merged = mergeContent(r.d);
+        /* Compare only what visitors can see; DB bookkeeping fields
+           (id, sort_order, *_url duplicates) must not force a rebuild. */
+        function visible(d) {
+          function pick(list, fields) {
+            return (list || []).map(function (item) {
+              var o = {};
+              fields.forEach(function (f) { o[f] = item[f] || ''; });
+              return o;
+            });
+          }
+          return JSON.stringify({
+            settings: d.settings,
+            skills: pick(d.skills, ['name', 'group', 'level', 'percent', 'description']),
+            projects: pick(d.projects, ['title', 'language', 'status', 'description', 'tags', 'github', 'live', 'link', 'image_url'])
+          });
+        }
+        try {
+          if (visible(merged) === visible(currentData)) return;
+        } catch (e) { /* fall through and apply */ }
+        applyContent(merged);
+      })
+      .catch(function () { /* built-in content already on screen */ });
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(loadDbContent, { timeout: 2500 });
+  else setTimeout(loadDbContent, 600);
 
   /* ---------- Navbar ---------- */
   var navbar = document.getElementById('navbar');
   var toggle = document.getElementById('menu-toggle');
   var navLinks = document.getElementById('nav-links');
-  function onScroll() { navbar.classList.toggle('scrolled', window.scrollY > 24); }
-  window.addEventListener('scroll', onScroll, { passive: true });
+  var navScrolled = null, scrollTicking = false;
+  function onScroll() {
+    var next = window.scrollY > 24;
+    if (next !== navScrolled) {
+      navScrolled = next;
+      navbar.classList.toggle('scrolled', next);
+    }
+  }
+  window.addEventListener('scroll', function () {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(function () { scrollTicking = false; onScroll(); });
+  }, { passive: true });
   onScroll();
   toggle.addEventListener('click', function () {
     var open = navLinks.classList.toggle('open');
@@ -439,32 +471,9 @@
     }, { rootMargin: '-40% 0px -55% 0px' });
     sections.forEach(function (s) { navObserver.observe(s); });
 
-    var revealObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0, rootMargin: '0px 0px 12% 0px' });
-    document.querySelectorAll('.reveal').forEach(function (el) { revealObserver.observe(el); });
-  } else {
-    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('visible'); });
   }
-  /* Fail-safe: content must never stay invisible if an observer
-     callback is missed (fast scroll, anchor jump, old browser). */
-  function revealInView() {
-    document.querySelectorAll('.reveal:not(.visible)').forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight * 1.12 && r.bottom > 0) el.classList.add('visible');
-    });
-  }
-  window.addEventListener('load', revealInView);
-  window.addEventListener('hashchange', function () { setTimeout(revealInView, 60); });
-  setTimeout(revealInView, 400);
-  setTimeout(function () {
-    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('visible'); });
-  }, 5000);
+  /* Reveal sections are visible by default in CSS. No observer, no
+     timers, no getBoundingClientRect sweeps: nothing can blank them. */
 
   /* ---------- Contact form ---------- */
   var form = document.getElementById('contact-form');
@@ -495,8 +504,11 @@
     submitBtn.disabled = true;
     setSubmitLabel('Sending…');
     status.textContent = '';
+    var contactCtrl = ('AbortController' in window) ? new AbortController() : null;
+    var contactTimer = contactCtrl ? setTimeout(function () { contactCtrl.abort(); }, 12000) : null;
     fetch('/api/contact', {
       method: 'POST',
+      signal: contactCtrl ? contactCtrl.signal : undefined,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: name, email: email, message: message, website: (document.getElementById('cf-website') || {}).value || '' })
     })
@@ -520,6 +532,7 @@
         status.classList.add('err');
       })
       .finally(function () {
+        if (contactTimer) clearTimeout(contactTimer);
         submitBtn.disabled = false;
         setSubmitLabel('Send Message');
       });
@@ -543,17 +556,24 @@
       drag = { x: e.clientX, y: e.clientY, moved: false };
       sigCard.setPointerCapture && e.pointerId !== undefined && sigCard.setPointerCapture(e.pointerId);
     });
+    var sigRaf = null, sigLastEvent = null;
     sigCard.addEventListener('pointermove', function (e) {
       if (!drag || reducedMotion) return;
-      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (Math.abs(dx) + Math.abs(dy) > 8) drag.moved = true;
-      if (drag.moved) {
-        var base = sigCard.classList.contains('flipped') ? 180 : 0;
-        var ry = base + Math.max(-22, Math.min(22, dx / 6));
-        var rx = Math.max(-14, Math.min(14, -dy / 8));
-        sigInner.style.transform = 'rotateY(' + ry + 'deg) rotateX(' + rx + 'deg)';
-      }
-    });
+      sigLastEvent = e;
+      if (sigRaf) return;
+      sigRaf = requestAnimationFrame(function () {
+        sigRaf = null;
+        if (!drag || !sigLastEvent) return;
+        var dx = sigLastEvent.clientX - drag.x, dy = sigLastEvent.clientY - drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 8) drag.moved = true;
+        if (drag.moved) {
+          var base = sigCard.classList.contains('flipped') ? 180 : 0;
+          var ry = base + Math.max(-22, Math.min(22, dx / 6));
+          var rx = Math.max(-14, Math.min(14, -dy / 8));
+          sigInner.style.transform = 'rotateY(' + ry + 'deg) rotateX(' + rx + 'deg)';
+        }
+      });
+    }, { passive: true });
     function endDrag() {
       if (!drag) return;
       var wasDrag = drag.moved;
