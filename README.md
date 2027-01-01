@@ -20,7 +20,7 @@
 **Connect:** [GitHub](https://github.com/CEOPROFILEOFFICIAL) ·
 [LinkedIn](https://www.linkedin.com/in/ch-m-ahmad-98756a383) ·
 [Instagram (@ceoprofileofficial)](https://www.instagram.com/ceoprofileofficial) ·
-[WhatsApp +92 326 1309696](https://wa.me/923261309696)
+[WhatsApp +92 327 1309696](https://wa.me/923271309696)
 
 My personal portfolio website. I am a BCS student at **COMSATS University
 Abbottabad**, on the **Campus Honor Roll with an SGPA of 3.89/4.00**

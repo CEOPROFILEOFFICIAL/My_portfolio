@@ -68,8 +68,8 @@
       contact_github_label: 'github.com/CEOPROFILEOFFICIAL',
       contact_linkedin_url: 'https://www.linkedin.com/in/ch-m-ahmad-98756a383',
       contact_instagram_url: 'https://www.instagram.com/ceoprofileofficial',
-      contact_whatsapp_number: '+92 326 1309696',
-      contact_whatsapp_url: 'https://wa.me/923261309696',
+      contact_whatsapp_number: '+92 327 1309696',
+      contact_whatsapp_url: 'https://wa.me/923271309696',
       contact_location: 'Pakistan · Open to remote',
       tools: 'Git\nGitHub\nVercel\nSupabase\nMaven\nSQLite\nGCC'
     },
@@ -584,7 +584,7 @@
       'GitHub: <a href="https://github.com/CEOPROFILEOFFICIAL">github.com/CEOPROFILEOFFICIAL</a> · ' +
       'LinkedIn: <a href="https://www.linkedin.com/in/ch-m-ahmad-98756a383">linkedin.com/in/ch-m-ahmad-98756a383</a> · ' +
       'Instagram: <a href="https://www.instagram.com/ceoprofileofficial">@ceoprofileofficial</a> · ' +
-      'WhatsApp: <a href="https://wa.me/923261309696">+92 326 1309696</a> · ' +
+      'WhatsApp: <a href="https://wa.me/923271309696">+92 327 1309696</a> · ' +
       'Email: ' + esc(s.contact_email || '') + ' · Pakistan, open to remote</p>' +
       '<h2>About</h2><p>' + esc(s.about_p1 || '') + '</p><p>' + esc(s.about_p2 || '') + '</p>' +
       '<h2>Education &amp; Honours</h2><ul>' +
