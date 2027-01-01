@@ -54,7 +54,7 @@ and never fakes progress, undo or counts.
 - **DSA Concept Simulator** — interactive Java app for learning algorithms visually, plus a live web sorting visualiser at https://dsa-concept-simulator.vercel.app
 - **Musk Presents** — live business website with a contact form
 - **My Portfolio** — this website
-- **C Language — Basics to Advanced** — 15 standalone C programs with clear comments
+- **C Language — Basics to Advanced** — 15 standalone C programs with clear comments, plus a Student Grade Manager project (menu, search, sorting, file save/load) with a Makefile and 27 automatic tests
 - **School Management System** — live school dashboard (students, teachers, classes, attendance, fees, results): https://school-management-system-cma.vercel.app · code: https://github.com/CEOPROFILEOFFICIAL/School-Management-System
 
 ## Education & achievements

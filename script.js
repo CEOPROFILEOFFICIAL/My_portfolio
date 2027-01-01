@@ -129,7 +129,7 @@
         title: 'C Language — Basics to Advanced',
         language: 'C',
         status: 'GitHub',
-        description: 'A beginner-friendly collection of 15 standalone C programs — from hello world and loops to pointers, structures, file handling and dynamic memory, each with clear comments.',
+        description: '15 beginner-friendly C programs from hello world to pointers, structures, file handling and dynamic memory — now with a complete Student Grade Manager project (menu, search, sorting, file save/load), a Makefile and 27 automatic tests.',
         tags: ['C', 'GCC', 'Pointers', 'Memory'],
         github: 'https://github.com/CEOPROFILEOFFICIAL/c_language'
       },
@@ -598,7 +598,7 @@
       '<li><strong>Musk Presents</strong> — live business website with a Supabase-backed contact system (<a href="https://muskpresents.vercel.app">muskpresents.vercel.app</a>).</li>' +
       '<li><strong>CMAWORLD Portfolio</strong> — this portfolio: CV generator, contact form with monitoring, admin dashboard (<a href="https://cmaworld.vercel.app">cmaworld.vercel.app</a>).</li>' +
       '<li><strong>Smart Exam Revision Planner</strong> — live study tool ranking revision topics by priority (<a href="https://smart-exam-revision-planner.vercel.app">smart-exam-revision-planner.vercel.app</a>).</li>' +
-      '<li><strong>DSA Concept Simulator</strong> (Java + live web sorting visualiser at dsa-concept-simulator.vercel.app), <strong>School Management System</strong> (live dashboard: attendance, fees, results — school-management-system-cma.vercel.app), <strong>C Language</strong> learning library (15 programs).</li></ul>' +
+      '<li><strong>DSA Concept Simulator</strong> (Java + live web sorting visualiser at dsa-concept-simulator.vercel.app), <strong>School Management System</strong> (live dashboard: attendance, fees, results — school-management-system-cma.vercel.app), <strong>C Language</strong> learning library (15 programs + Student Grade Manager project with 27 tests).</li></ul>' +
       '<p><strong>Languages:</strong> Urdu · English (Spoken English course completed, University of Agriculture Faisalabad, 2023).</p>' +
       '<p><strong>Currently focused on:</strong> systems programming, cybersecurity, DSA problem solving and full-stack web basics.</p>' +
       '<h2>Skills</h2><p class="sub">Percentages show proficiency based on coursework and projects.</p>' + skills +
