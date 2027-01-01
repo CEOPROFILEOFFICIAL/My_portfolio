@@ -32,22 +32,6 @@ honour highlights, a photo frame, **services**, **education & honours**
 contact form, a **Download CV** button that generates a printable CV from
 the portfolio data, and a full **admin panel**.
 
-## ✨ Micro-interactions
-
-This site implements a 20-point micro-interactions design system in original
-vanilla CSS/JS (`micro.css`, `micro.js`, `admin-micro.js`) — no libraries:
-toggle squash (motion on/off), hold-to-confirm deletes in the admin panel,
-magnetic Hire me button, tap pill glide navigation, skeleton handoff while
-content loads, button-to-progress on the contact form, origin-aware mobile
-menu, expanding project search, velocity tilt on the signature card, liquid
-heart appreciation button, shared-element project detail morph, rubber-band
-overscroll on horizontal strips, staggered list cascades, spring detent
-journey scrubber, directional tab/filter slides, swipeable stacked toasts,
-accordion FAQ reveal, copy-to-check contact buttons, parallax hero, and an
-undo countdown ring where restoration is real (hidden project cards).
-Every effect respects `prefers-reduced-motion`, works by keyboard and touch,
-and never fakes progress, undo or counts.
-
 ## Projects shown on the site
 
 - **Smart Exam Revision Planner** — live web app that ranks exam topics by priority
@@ -172,9 +156,6 @@ service-role key never leaves Supabase.
 ├── index.html          # the public site (built-in content + optional database content)
 ├── styles.css          # dark modern theme
 ├── script.js           # built-in content, typing, reveals, rendering, form
-├── micro.css           # micro-interactions design system styles
-├── micro.js            # micro-interactions layer (public site)
-├── admin-micro.js      # hold-to-confirm + tab slide (admin)
 ├── admin.html          # admin panel UI
 ├── admin.js            # admin panel logic
 ├── api/
