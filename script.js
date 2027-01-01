@@ -67,6 +67,9 @@
       contact_github_url: 'https://github.com/CEOPROFILEOFFICIAL',
       contact_github_label: 'github.com/CEOPROFILEOFFICIAL',
       contact_linkedin_url: 'https://www.linkedin.com/in/ch-m-ahmad-98756a383',
+      contact_instagram_url: 'https://www.instagram.com/ceoprofileofficial',
+      contact_whatsapp_number: '+92 326 1309696',
+      contact_whatsapp_url: 'https://wa.me/923261309696',
       contact_location: 'Pakistan · Open to remote',
       tools: 'Git\nGitHub\nVercel\nSupabase\nMaven\nSQLite\nGCC'
     },
@@ -82,7 +85,9 @@
       { name: 'ICT', group: 'Core Computer Science', level: 'Coursework', percent: 85, description: 'Information & Communication Technology: computer systems, networks and the digital tools behind modern software.' },
       { name: 'HTML & CSS', group: 'Web & Tools', level: 'Project-proven', percent: 85, description: 'Responsive, mobile-first pages that look professional on every screen size.' },
       { name: 'Git & GitHub', group: 'Web & Tools', level: 'Project-proven', percent: 80, description: 'Version control and well-documented repositories, with clear READMEs for every project.' },
-      { name: 'Vercel & Supabase', group: 'Web & Tools', level: 'Project-proven', percent: 75, description: 'Deploying live websites on Vercel with Supabase-backed contact forms and stored messages.' }
+      { name: 'Vercel & Supabase', group: 'Web & Tools', level: 'Project-proven', percent: 75, description: 'Deploying live websites on Vercel with Supabase-backed contact forms and stored messages.' },
+      { name: 'React', group: 'Web & Tools', level: 'Building with it', percent: 70, description: 'Component-based interfaces with hooks, state and reusable UI pieces for modern web apps.' },
+      { name: 'UI/UX Design', group: 'Web & Tools', level: 'Design eye', percent: 75, description: 'Clean layouts, clear hierarchy and mobile-first interfaces that are easy and pleasant to use.' }
     ],
     projects: [
       {
@@ -299,6 +304,7 @@
     setText('contact-email', s.contact_email);
     setText('contact-github-label', s.contact_github_label);
     setText('contact-location', s.contact_location);
+    setText('contact-whatsapp', s.contact_whatsapp_number);
     var fullName = ((s.hero_title || '') + ' ' + (s.hero_title_accent || '')).trim();
     if (fullName) {
       setText('footer-name', fullName);
@@ -320,6 +326,20 @@
       var li2 = document.getElementById('info-linkedin');
       if (li1) li1.href = liUrl;
       if (li2) li2.href = liUrl;
+    }
+    var igUrl = safeUrl(s.contact_instagram_url);
+    if (igUrl) {
+      var ig1 = document.getElementById('social-instagram');
+      var ig2 = document.getElementById('info-instagram');
+      if (ig1) ig1.href = igUrl;
+      if (ig2) ig2.href = igUrl;
+    }
+    var waUrl = safeUrl(s.contact_whatsapp_url);
+    if (waUrl) {
+      var wa1 = document.getElementById('social-whatsapp');
+      var wa2 = document.getElementById('info-whatsapp');
+      if (wa1) wa1.href = waUrl;
+      if (wa2) wa2.href = waUrl;
     }
     var r = lines(s.hero_roles);
     if (r.length) roles = r;
@@ -563,6 +583,8 @@
       '<p>Portfolio: <a href="https://cmaworld.vercel.app">cmaworld.vercel.app</a> · ' +
       'GitHub: <a href="https://github.com/CEOPROFILEOFFICIAL">github.com/CEOPROFILEOFFICIAL</a> · ' +
       'LinkedIn: <a href="https://www.linkedin.com/in/ch-m-ahmad-98756a383">linkedin.com/in/ch-m-ahmad-98756a383</a> · ' +
+      'Instagram: <a href="https://www.instagram.com/ceoprofileofficial">@ceoprofileofficial</a> · ' +
+      'WhatsApp: <a href="https://wa.me/923261309696">+92 326 1309696</a> · ' +
       'Email: ' + esc(s.contact_email || '') + ' · Pakistan, open to remote</p>' +
       '<h2>About</h2><p>' + esc(s.about_p1 || '') + '</p><p>' + esc(s.about_p2 || '') + '</p>' +
       '<h2>Education &amp; Honours</h2><ul>' +

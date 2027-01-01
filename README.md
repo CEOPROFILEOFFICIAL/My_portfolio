@@ -18,7 +18,9 @@
 — open it to see the portfolio live, with the Campus Honor Roll (SGPA 3.89), all projects and achievements.
 
 **Connect:** [GitHub](https://github.com/CEOPROFILEOFFICIAL) ·
-[LinkedIn](https://www.linkedin.com/in/ch-m-ahmad-98756a383)
+[LinkedIn](https://www.linkedin.com/in/ch-m-ahmad-98756a383) ·
+[Instagram (@ceoprofileofficial)](https://www.instagram.com/ceoprofileofficial) ·
+[WhatsApp +92 326 1309696](https://wa.me/923261309696)
 
 My personal portfolio website. I am a BCS student at **COMSATS University
 Abbottabad**, on the **Campus Honor Roll with an SGPA of 3.89/4.00**
@@ -58,7 +60,8 @@ Percentages show proficiency based on coursework and projects:
 - **Core Computer Science (studied at COMSATS):** Programming Fundamentals (PF) **90%**,
   Data Structures & Algorithms (DSA) **85%**, ICT **85%**,
   Software Engineering (SE) **80%**, DBMS / SQL **80%**
-- **Web & Tools:** HTML & CSS **85%**, Git & GitHub **80%**, Vercel & Supabase **75%**
+- **Web & Tools:** HTML & CSS **85%**, Git & GitHub **80%**, Vercel & Supabase **75%**,
+  UI/UX Design **75%**, React **70%**
 
 ## Experience
 

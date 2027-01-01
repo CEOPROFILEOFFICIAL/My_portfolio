@@ -220,6 +220,9 @@
     ['contact_github_url', 'GitHub URL', 'text'],
     ['contact_github_label', 'GitHub label', 'text'],
     ['contact_linkedin_url', 'LinkedIn URL', 'text'],
+    ['contact_instagram_url', 'Instagram URL', 'text'],
+    ['contact_whatsapp_number', 'WhatsApp number', 'text'],
+    ['contact_whatsapp_url', 'WhatsApp link (wa.me)', 'text'],
     ['contact_location', 'Location line', 'text'],
   ];
 
