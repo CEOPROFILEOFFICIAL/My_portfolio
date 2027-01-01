@@ -146,15 +146,17 @@
   };
 
   /* Static role line: full text immediately, no typewriter timers. */
+  var currentRoles = null;
   function startTyping() {
     var typedEl = document.getElementById('typed');
-    var roles = lines(FALLBACK.settings.hero_roles);
+    var roles = currentRoles && currentRoles.length ? currentRoles : lines(FALLBACK.settings.hero_roles);
     if (typedEl && roles.length) typedEl.textContent = roles.slice(0, 3).join(' · ');
   }
 
   /* ---------- Rendering ---------- */
   function renderSkills(skills) {
     var grid = document.getElementById('skills-grid');
+    if (!grid || !skills || !skills.length) return; /* keep static HTML */
     /* Group skills (Programming Languages / Core Computer Science /
        Web & Tools); skills added from the admin panel without a group
        fall under "More skills". Order follows first appearance. */
@@ -189,7 +191,9 @@
   }
 
   function renderTools(tools) {
-    document.getElementById('tools-row').innerHTML = tools.map(function (t) {
+    var row = document.getElementById('tools-row');
+    if (!row || !tools || !tools.length) return;
+    row.innerHTML = tools.map(function (t) {
       return '<span class="tool-chip">' + esc(t) + '</span>';
     }).join('');
   }
@@ -215,6 +219,7 @@
 
   function renderProjects(projects) {
     var grid = document.getElementById('projects-grid');
+    if (!grid || !projects || !projects.length) return; /* keep static HTML */
     grid.innerHTML = projects.map(function (p) {
       var tags = Array.isArray(p.tags) ? p.tags : lines(p.tags);
       var imgUrl = safeUrl(p.image_url);
@@ -298,13 +303,11 @@
     }
     var email = safeEmail(s.contact_email);
     if (email) {
-      document.getElementById('social-email').href = 'mailto:' + email;
-      document.getElementById('info-email').href = 'mailto:' + email;
+      ['social-email','info-email'].forEach(function(id){ var el=document.getElementById(id); if(el) el.href='mailto:'+email; });
     }
     var ghUrl = safeUrl(s.contact_github_url);
     if (ghUrl) {
-      document.getElementById('social-github').href = ghUrl;
-      document.getElementById('info-github').href = ghUrl;
+      ['social-github','info-github'].forEach(function(id){ var el=document.getElementById(id); if(el) el.href=ghUrl; });
     }
     var liUrl = safeUrl(s.contact_linkedin_url);
     if (liUrl) {
@@ -328,11 +331,11 @@
       if (wa2) wa2.href = waUrl;
     }
     var r = lines(s.hero_roles);
-    if (r.length) roles = r;
+    if (r.length) currentRoles = r;
 
-    renderSkills(data.skills || []);
-    renderTools(lines(s.tools));
-    renderProjects(data.projects || []);
+    try { renderSkills(data.skills || []); } catch (e) { /* static skills stay */ }
+    try { renderTools(lines(s.tools)); } catch (e) { /* static tools stay */ }
+    try { renderProjects(data.projects || []); } catch (e) { /* static projects stay */ }
 
     animateCounter(document.getElementById('count-skills'), (data.skills || []).length);
     animateCounter(document.getElementById('count-projects'), (data.projects || []).length);

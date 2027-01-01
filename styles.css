@@ -566,3 +566,8 @@ footer { padding-bottom:96px; }
   .sig-face { padding:24px; }
   .nav-links { top:74px; }
 }
+
+/* Counter typography fix: value and % same size (label is direct child span) */
+.hero-stat > span { font-size:.82rem; color:var(--muted); }
+.hero-stat strong span { font-size:inherit; color:inherit; }
+.edu-pct span { font-size:inherit; color:inherit; }
