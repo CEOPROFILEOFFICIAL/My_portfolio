@@ -98,7 +98,8 @@
 .no-results { color: var(--muted); padding: 18px 2px; }
 
 /* 13 Staggered cascade (50ms steps, set via --i) */
-.cascade > * { opacity: 0; transform: translateY(16px); }
+.cascade > * { opacity: 0; transform: translateY(16px); animation: cascade-failsafe .01s linear 5s forwards; }
+@keyframes cascade-failsafe { to { opacity: 1; transform: none; } }
 .cascade.in > * {
   opacity: 1; transform: none;
   transition: opacity .45s ease, transform .45s cubic-bezier(.22,1,.36,1);

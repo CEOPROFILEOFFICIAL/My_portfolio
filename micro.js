@@ -176,7 +176,8 @@
         entries.forEach(function (en) {
           if (en.isIntersecting) { grid.classList.add('in'); obs.disconnect(); }
         });
-      }, { threshold: 0.12 }).observe(grid);
+      }, { threshold: 0, rootMargin: '0px 0px 12% 0px' }).observe(grid);
+      setTimeout(function () { grid.classList.add('in'); }, 5000);
     } else { grid.classList.add('in'); }
   });
 

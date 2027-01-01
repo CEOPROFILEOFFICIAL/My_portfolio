@@ -239,7 +239,8 @@ footer p { color: var(--muted); font-size: .88rem; }
 .back-top:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-3px); }
 
 /* ---------- Reveal animation ---------- */
-.reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; animation: reveal-failsafe .01s linear 5s forwards; }
+@keyframes reveal-failsafe { to { opacity: 1; transform: none; } }
 .reveal.visible { opacity: 1; transform: none; }
 
 /* ---------- Responsive ---------- */

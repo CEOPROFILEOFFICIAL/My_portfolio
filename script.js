@@ -129,7 +129,7 @@
         title: 'C Language — Basics to Advanced',
         language: 'C',
         status: 'GitHub',
-        description: '15 beginner-friendly C programs from hello world to pointers, structures, file handling and dynamic memory — now with a complete Student Grade Manager project (menu, search, sorting, file save/load), a Makefile and 27 automatic tests.',
+        description: 'A beginner-friendly collection of 15 standalone C programs — from hello world and loops to pointers, structures, file handling and dynamic memory, each with clear comments.',
         tags: ['C', 'GCC', 'Pointers', 'Memory'],
         github: 'https://github.com/CEOPROFILEOFFICIAL/c_language'
       },
@@ -446,16 +446,36 @@
           revealObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0, rootMargin: '0px 0px 12% 0px' });
     document.querySelectorAll('.reveal').forEach(function (el) { revealObserver.observe(el); });
   } else {
     document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('visible'); });
   }
+  /* Fail-safe: content must never stay invisible if an observer
+     callback is missed (fast scroll, anchor jump, old browser). */
+  function revealInView() {
+    document.querySelectorAll('.reveal:not(.visible)').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 1.12 && r.bottom > 0) el.classList.add('visible');
+    });
+  }
+  window.addEventListener('load', revealInView);
+  window.addEventListener('hashchange', function () { setTimeout(revealInView, 60); });
+  setTimeout(revealInView, 400);
+  setTimeout(function () {
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('visible'); });
+  }, 5000);
 
   /* ---------- Contact form ---------- */
   var form = document.getElementById('contact-form');
   var status = document.getElementById('cf-status');
   var submitBtn = document.getElementById('cf-submit');
+  function setSubmitLabel(text) {
+    var label = submitBtn.querySelector('.magnetic-label');
+    if (label) label.textContent = text;
+    else if (!submitBtn.querySelector('.btn-fill')) submitBtn.textContent = text;
+    else submitBtn.childNodes[0].textContent = text;
+  }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var name = document.getElementById('cf-name').value.trim();
@@ -473,7 +493,7 @@
       return;
     }
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending…';
+    setSubmitLabel('Sending…');
     status.textContent = '';
     fetch('/api/contact', {
       method: 'POST',
@@ -501,7 +521,7 @@
       })
       .finally(function () {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Send Message';
+        setSubmitLabel('Send Message');
       });
   });
 
@@ -598,7 +618,7 @@
       '<li><strong>Musk Presents</strong> — live business website with a Supabase-backed contact system (<a href="https://muskpresents.vercel.app">muskpresents.vercel.app</a>).</li>' +
       '<li><strong>CMAWORLD Portfolio</strong> — this portfolio: CV generator, contact form with monitoring, admin dashboard (<a href="https://cmaworld.vercel.app">cmaworld.vercel.app</a>).</li>' +
       '<li><strong>Smart Exam Revision Planner</strong> — live study tool ranking revision topics by priority (<a href="https://smart-exam-revision-planner.vercel.app">smart-exam-revision-planner.vercel.app</a>).</li>' +
-      '<li><strong>DSA Concept Simulator</strong> (Java + live web sorting visualiser at dsa-concept-simulator.vercel.app), <strong>School Management System</strong> (live dashboard: attendance, fees, results — school-management-system-cma.vercel.app), <strong>C Language</strong> learning library (15 programs + Student Grade Manager project with 27 tests).</li></ul>' +
+      '<li><strong>DSA Concept Simulator</strong> (Java + live web sorting visualiser at dsa-concept-simulator.vercel.app), <strong>School Management System</strong> (live dashboard: attendance, fees, results — school-management-system-cma.vercel.app), <strong>C Language</strong> learning library (15 programs).</li></ul>' +
       '<p><strong>Languages:</strong> Urdu · English (Spoken English course completed, University of Agriculture Faisalabad, 2023).</p>' +
       '<p><strong>Currently focused on:</strong> systems programming, cybersecurity, DSA problem solving and full-stack web basics.</p>' +
       '<h2>Skills</h2><p class="sub">Percentages show proficiency based on coursework and projects.</p>' + skills +
