@@ -465,3 +465,17 @@ a.project-btn-live:hover { color: #04120c; filter: brightness(1.08); }
 }
 .photo-frame { min-height: 340px; }
 @media (max-width: 640px) { .photo-frame { min-height: 300px; } .sig-avatar { width: 48px; height: 48px; } }
+
+/* Open source + process (added 2027-01-01) */
+.repo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.repo-card{display:flex;flex-direction:column;gap:6px;padding:20px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:16px;text-decoration:none;color:inherit;background:rgba(255,255,255,.03);transition:transform .2s ease,border-color .2s ease}
+.repo-card:hover{transform:translateY(-5px);border-color:var(--accent)}
+.repo-card span{color:var(--muted);font-size:.93rem;flex:1}
+.repo-card em{color:var(--accent);font-style:normal;font-size:.82rem;font-weight:600}
+.process-strip{margin-top:34px;padding:24px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:16px;background:rgba(255,255,255,.03)}
+.process-strip h3{margin:0 0 16px}
+.process-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;list-style:none;margin:0;padding:0}
+.process-steps li{display:flex;flex-direction:column;gap:5px}
+.process-steps span{color:var(--muted);font-size:.92rem}
+@media(max-width:900px){.repo-grid{grid-template-columns:repeat(2,1fr)}.process-steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.repo-grid{grid-template-columns:1fr}.process-steps{grid-template-columns:1fr}}

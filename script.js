@@ -130,11 +130,12 @@
       },
       {
         title: 'School Management System',
-        language: 'OOP Project',
-        status: 'GitHub',
-        description: 'A school management system project applying object-oriented design to a real-world problem. Now public on GitHub.',
-        tags: ['Object-Oriented Design', 'GitHub'],
-        github: 'https://github.com/CEOPROFILEOFFICIAL/School-Management-System'
+        language: 'JavaScript',
+        status: 'Live',
+        description: 'A complete school dashboard — students, teachers, classes, daily attendance, fee collection with balances, and exam results with automatic grades. Tested logic, data saved in the browser.',
+        tags: ['HTML', 'CSS', 'JavaScript', 'Dashboard', 'localStorage'],
+        github: 'https://github.com/CEOPROFILEOFFICIAL/School-Management-System',
+        live: 'https://school-management-system-cma.vercel.app'
       }
     ]
   };
@@ -575,7 +576,7 @@
       '<li><strong>Musk Presents</strong> — live business website with a Supabase-backed contact system (<a href="https://muskpresents.vercel.app">muskpresents.vercel.app</a>).</li>' +
       '<li><strong>CMAWORLD Portfolio</strong> — this portfolio: CV generator, contact form with monitoring, admin dashboard (<a href="https://cmaworld.vercel.app">cmaworld.vercel.app</a>).</li>' +
       '<li><strong>Smart Exam Revision Planner</strong> — live study tool ranking revision topics by priority (<a href="https://smart-exam-revision-planner.vercel.app">smart-exam-revision-planner.vercel.app</a>).</li>' +
-      '<li><strong>DSA Concept Simulator</strong> (Java + live web sorting visualiser at dsa-concept-simulator.vercel.app), <strong>School Management System</strong> (OOP, public on GitHub), <strong>C Language</strong> learning library (15 programs).</li></ul>' +
+      '<li><strong>DSA Concept Simulator</strong> (Java + live web sorting visualiser at dsa-concept-simulator.vercel.app), <strong>School Management System</strong> (live dashboard: attendance, fees, results — school-management-system-cma.vercel.app), <strong>C Language</strong> learning library (15 programs).</li></ul>' +
       '<p><strong>Languages:</strong> Urdu · English (Spoken English course completed, University of Agriculture Faisalabad, 2023).</p>' +
       '<p><strong>Currently focused on:</strong> systems programming, cybersecurity, DSA problem solving and full-stack web basics.</p>' +
       '<h2>Skills</h2><p class="sub">Percentages show proficiency based on coursework and projects.</p>' + skills +

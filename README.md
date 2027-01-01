@@ -37,7 +37,7 @@ the portfolio data, and a full **admin panel**.
 - **Musk Presents** — live business website with a contact form
 - **My Portfolio** — this website
 - **C Language — Basics to Advanced** — 15 standalone C programs with clear comments
-- **School Management System** — object-oriented design project, now public at https://github.com/CEOPROFILEOFFICIAL/School-Management-System
+- **School Management System** — live school dashboard (students, teachers, classes, attendance, fees, results): https://school-management-system-cma.vercel.app · code: https://github.com/CEOPROFILEOFFICIAL/School-Management-System
 
 ## Education & achievements
 
@@ -66,7 +66,7 @@ Percentages show proficiency based on coursework and projects:
 - **Musk Presents** — live business website with a Supabase-backed contact system
 - **CMAWORLD Portfolio** — this site: CV generator, contact monitoring, admin dashboard
 - **Smart Exam Revision Planner** — live study tool
-- **DSA Concept Simulator** (Java + live web visualiser) · **School Management System** (OOP, public) ·
+- **DSA Concept Simulator** (Java + live web visualiser) · **School Management System** (live dashboard) ·
   **C Language** learning library
 
 Languages: Urdu · English. Currently focused on systems programming,
@@ -181,3 +181,7 @@ service-role key never leaves Supabase.
 ⭐ If you like this portfolio, consider giving it a star!
 
 </div>
+
+## Open source
+
+All public repositories are listed in the portfolio Open Source section, with a short "How I work" process strip (understand → design → build & test → deploy & document).
