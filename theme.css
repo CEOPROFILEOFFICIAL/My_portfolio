@@ -67,7 +67,16 @@
 :root[data-theme="light"] .focus-chip { background: rgba(4, 120, 87, .08); }
 :root[data-theme="light"] .exp-tags span { background: rgba(4, 120, 87, .07); }
 /* Signature + photo cards stay deep-gradient in both themes (brand),
-   their light text remains readable on the paper background. */
+   so their text must stay light in BOTH themes — never inherit the
+   light-theme dark --text onto the navy card. */
+.sig-face, .photo-frame { color: #f4f8ff; }
+.sig-logo, .sig-name, .sig-rows strong, .sig-back-title { color: #ffffff; }
+.sig-face .logo-dot { color: #34d399; }
+.sig-list li::before { color: #67e8f9; }
+.photo-monogram {
+  background: linear-gradient(100deg, #34d399, #22d3ee);
+  -webkit-background-clip: text; background-clip: text;
+}
 :root[data-theme="light"] .sig-face,
 :root[data-theme="light"] .photo-frame { box-shadow: 0 24px 54px rgba(80, 68, 45, .28); }
 
