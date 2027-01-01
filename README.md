@@ -33,11 +33,11 @@ the portfolio data, and a full **admin panel**.
 ## Projects shown on the site
 
 - **Smart Exam Revision Planner** — live web app that ranks exam topics by priority
-- **DSA Concept Simulator** — interactive Java app for learning algorithms visually
+- **DSA Concept Simulator** — interactive Java app for learning algorithms visually, plus a live web sorting visualiser at https://dsa-concept-simulator.vercel.app
 - **Musk Presents** — live business website with a contact form
 - **My Portfolio** — this website
 - **C Language — Basics to Advanced** — 15 standalone C programs with clear comments
-- **School Management System** — object-oriented design project (private repository)
+- **School Management System** — object-oriented design project, now public at https://github.com/CEOPROFILEOFFICIAL/School-Management-System
 
 ## Education & achievements
 
@@ -66,7 +66,7 @@ Percentages show proficiency based on coursework and projects:
 - **Musk Presents** — live business website with a Supabase-backed contact system
 - **CMAWORLD Portfolio** — this site: CV generator, contact monitoring, admin dashboard
 - **Smart Exam Revision Planner** — live study tool
-- **DSA Concept Simulator** (Java) · **School Management System** (OOP, private) ·
+- **DSA Concept Simulator** (Java + live web visualiser) · **School Management System** (OOP, public) ·
   **C Language** learning library
 
 Languages: Urdu · English. Currently focused on systems programming,
