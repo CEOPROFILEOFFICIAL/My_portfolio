@@ -39,7 +39,8 @@ the portfolio data, and a full **admin panel**.
 - **Musk Presents** — live business website with a contact form
 - **My Portfolio** — this website
 - **C Language — Basics to Advanced** — 15 standalone C programs with clear comments, plus a Student Grade Manager project (menu, search, sorting, file save/load) with a Makefile and 27 automatic tests
-- **School Management System** — live school dashboard (students, teachers, classes, attendance, fees, results): https://school-management-system-cma.vercel.app · code: https://github.com/CEOPROFILEOFFICIAL/School-Management-System
+- **School Management System** — live school dashboard (students, teachers, classes, attendance reports, fee receipts, printable report cards, dashboard charts, backup import/export): https://school-management-system-cma.vercel.app · code: https://github.com/CEOPROFILEOFFICIAL/School-Management-System
+- **C++ Complete Guide — Handwritten Notes** — 19 chapters, 36 runnable examples, exercises with solutions, live notes site: https://cpp-complete-guide-notes.vercel.app · code: https://github.com/CEOPROFILEOFFICIAL/c_language/tree/main/cpp-guide
 
 ## Education & achievements
 
