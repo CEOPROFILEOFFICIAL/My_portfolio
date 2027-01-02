@@ -35,7 +35,7 @@ the portfolio data, and a full **admin panel**.
 ## Projects shown on the site
 
 - **Smart Exam Revision Planner** — live web app that ranks exam topics by priority
-- **DSA Concept Simulator** — interactive Java app for learning algorithms visually, plus a live web sorting visualiser at https://dsa-concept-simulator.vercel.app
+- **DSA Concept Simulator** — interactive Java app for learning algorithms visually, plus a live web sorting & searching visualiser at https://dsa-concept-simulator.vercel.app
 - **Musk Presents** — live business website with a contact form
 - **My Portfolio** — this website
 - **C Language — Basics to Advanced** — 15 standalone C programs with clear comments, plus a Student Grade Manager project (menu, search, sorting, file save/load) with a Makefile and 27 automatic tests

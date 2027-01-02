@@ -103,7 +103,7 @@
         title: 'DSA Concept Simulator',
         language: 'Java',
         status: 'Live',
-        description: 'An interactive Java desktop studio that brings Data Structures & Algorithms to life — step-by-step visualisations, algorithm races, graph explorers and a challenge arena. Now with a live web sorting visualiser you can try in your browser.',
+        description: 'An interactive Java desktop studio that brings Data Structures & Algorithms to life — step-by-step visualisations, algorithm races, graph explorers and a challenge arena. Now with a live web sorting & searching visualiser (five sorts plus Linear & Binary Search) you can try in your browser.',
         tags: ['Java', 'Swing', 'Maven', 'SQLite', 'JavaScript'],
         github: 'https://github.com/CEOPROFILEOFFICIAL/DSA_CONCEPT_SIMULATOR',
         live: 'https://dsa-concept-simulator.vercel.app'
@@ -586,7 +586,7 @@
       '<li><strong>Musk Presents</strong> — live business website with a Supabase-backed contact system (<a href="https://muskpresents.vercel.app">muskpresents.vercel.app</a>).</li>' +
       '<li><strong>CMAWORLD Portfolio</strong> — this portfolio: CV generator, contact form with monitoring, admin dashboard (<a href="https://cmaworld.vercel.app">cmaworld.vercel.app</a>).</li>' +
       '<li><strong>Smart Exam Revision Planner</strong> — live study tool ranking revision topics by priority (<a href="https://smart-exam-revision-planner.vercel.app">smart-exam-revision-planner.vercel.app</a>).</li>' +
-      '<li><strong>DSA Concept Simulator</strong> (Java + live web sorting visualiser at dsa-concept-simulator.vercel.app), <strong>School Management System</strong> (live dashboard: attendance reports, fee receipts, report cards, charts — school-management-system-cma.vercel.app), <strong>C++ Complete Guide</strong> (handwritten-style notes, 36 runnable examples — cpp-complete-guide-notes.vercel.app), <strong>C Language</strong> learning library (15 programs + Student Grade Manager project with 27 tests).</li></ul>' +
+      '<li><strong>DSA Concept Simulator</strong> (Java + live web sorting & searching visualiser at dsa-concept-simulator.vercel.app), <strong>School Management System</strong> (live dashboard: attendance reports, fee receipts, report cards, charts — school-management-system-cma.vercel.app), <strong>C++ Complete Guide</strong> (handwritten-style notes, 36 runnable examples — cpp-complete-guide-notes.vercel.app), <strong>C Language</strong> learning library (15 programs + Student Grade Manager project with 27 tests).</li></ul>' +
       '<p><strong>Languages:</strong> Urdu · English (Spoken English course completed, University of Agriculture Faisalabad, 2023).</p>' +
       '<p><strong>Currently focused on:</strong> systems programming, cybersecurity, DSA problem solving and full-stack web basics.</p>' +
       '<h2>Skills</h2><p class="sub">Percentages show proficiency based on coursework and projects.</p>' + skills +
